@@ -38,6 +38,7 @@ class MembershipWebhookController extends Controller
             'event' => ['required', 'in:member.removed,member.role_changed,team.deleted'],
             'team_uuid' => ['required', 'uuid'],
             'email' => ['nullable', 'email'],
+            'user_uuid' => ['nullable', 'string', 'max:64'],
             'role' => ['nullable', 'string', 'max:40'],
         ]);
 

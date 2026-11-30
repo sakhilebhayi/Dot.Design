@@ -163,4 +163,25 @@ class EcosystemSsoPostTest extends TestCase
         $this->post('/auth/ecosystem', ['token' => $this->token($user)], ['Origin' => 'https://infodot.co.za'])->assertRedirect();
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_without_a_configured_infodot_address_no_origin_is_trusted(): void
+    {
+        config(['ecosystem.infodot.redeem_url' => '']);
+        $user = User::factory()->create();
+        $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+        $parent = str_contains($host, '.') ? substr($host, strpos($host, '.') + 1) : $host;
+
+        foreach (['https://'.$parent, 'https://other.'.$parent] as $origin) {
+            $this->post('/auth/ecosystem', ['token' => $this->token($user)], ['Origin' => $origin])->assertStatus(303)->assertRedirect('/login');
+            $this->assertGuest();
+        }
+    }
+
+    public function test_a_same_site_post_that_names_no_origin_is_refused(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/auth/ecosystem', ['token' => $this->token($user)], ['Sec-Fetch-Site' => 'same-site'])->assertStatus(303)->assertRedirect('/login');
+        $this->assertGuest();
+    }
 }

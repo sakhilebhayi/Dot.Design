@@ -4,7 +4,7 @@
     </x-slot>
 
     <x-slot name="description">
-        {{ __('Update your account\'s profile information and email address.') }}
+        {{ \App\Support\InfoDotIdentity::manages($this->user) ? __('The name other people see on your designs and comments.') : __('Update your account\'s profile information and email address.') }}
     </x-slot>
 
     <x-slot name="form">
@@ -62,7 +62,12 @@
         <!-- Email -->
         <div class="col-span-6 sm:col-span-4">
             <x-label for="email" value="{{ __('Email') }}" />
-            <x-input id="email" type="email" class="mt-1 block w-full" wire:model="state.email" required autocomplete="username" />
+            @if (\App\Support\InfoDotIdentity::manages($this->user))
+                <x-input id="email" type="email" class="mt-1 block w-full" wire:model="state.email" readonly aria-describedby="email-owner" autocomplete="username" />
+                <p id="email-owner" class="lt-small mt-2">{{ __('Your email address comes from your InfoDot account. Change it in InfoDot and it updates here the next time you sign in.') }}</p>
+            @else
+                <x-input id="email" type="email" class="mt-1 block w-full" wire:model="state.email" required autocomplete="username" />
+            @endif
             <x-input-error for="email" class="mt-2" />
 
             @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::emailVerification()) && ! $this->user->hasVerifiedEmail())
