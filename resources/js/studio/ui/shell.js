@@ -22,7 +22,9 @@ export function createShell(ctx) {
     root.textContent = '';
     root.classList.add('st-app');
 
-    const top = h('header', { class: 'st-top' });
+    // EA-5 A-02: the page already has its banner (the shared Dot header above the editor); a second top-level <header>
+    // made two banner landmarks. The editor's bar is a named region instead.
+    const top = h('div', { class: 'st-top', attrs: { role: 'region', 'aria-label': 'Design controls' } });
     const rail = h('nav', { class: 'st-rail', attrs: { 'aria-label': 'Add and manage' } });
     const leftTitle = h('h2', { class: 'st-panel__title', text: '' });
     const leftClose = h('button', { class: 'lt-icon-btn st-panel__close', attrs: { type: 'button', 'aria-label': 'Close panel' } }, icon('x'));
