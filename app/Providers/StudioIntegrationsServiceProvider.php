@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Events\DesignAccessGranted;
 use App\Events\DesignCommentAdded;
 use App\Events\DesignReviewDecided;
 use App\Events\DesignReviewRequested;
 use App\Events\DesignShared;
 use App\Listeners\Integrations\SendDesignNotifications;
+use App\Listeners\RecordDesignNotifications;
 use App\Services\Integrations\Analytics\AnalyticsStatus;
 use App\Services\Integrations\Contracts\FileVault;
 use App\Services\Integrations\Contracts\NotificationGateway;
@@ -44,6 +46,12 @@ class StudioIntegrationsServiceProvider extends ServiceProvider
         Event::listen(DesignReviewRequested::class, [SendDesignNotifications::class, 'reviewRequested']);
         Event::listen(DesignReviewDecided::class, [SendDesignNotifications::class, 'reviewDecided']);
         Event::listen(DesignShared::class, [SendDesignNotifications::class, 'shared']);
+
+        // EA-3: the in-app list (and the email copy when Dot.Notify is off), for every workspace.
+        Event::listen(DesignCommentAdded::class, [RecordDesignNotifications::class, 'commentAdded']);
+        Event::listen(DesignReviewRequested::class, [RecordDesignNotifications::class, 'reviewRequested']);
+        Event::listen(DesignReviewDecided::class, [RecordDesignNotifications::class, 'reviewDecided']);
+        Event::listen(DesignAccessGranted::class, [RecordDesignNotifications::class, 'accessGranted']);
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group(base_path('routes/studio/integrations_api.php'));

@@ -9,11 +9,12 @@
         'snap' => ['Snap to guides', 'Elements click into line with each other and with the edges of the page while you drag.'],
         'grid' => ['Show a grid', 'A faint grid on the canvas to help you line things up. It never prints or exports.'],
         'rulers' => ['Show rulers', 'Rulers along the edges of the canvas, in the units of the design.'],
+        'email_notifications' => ['Email me about activity', 'An email when someone comments on your design, mentions you, asks you for a review, answers yours or gives you access to a design. The bell in the header always shows them.'],
     ];
 @endphp
 <x-app-layout>
 <div class="lt-page lt-page--narrow" id="settings-page">
-    <x-ds.page-header title="Studio settings" sub="How the editor behaves for you. They follow you across every design and every workspace." />
+    <x-ds.page-header title="Studio settings" sub="How the editor behaves for you, and what you are told by email. They follow you across every design and every workspace." />
 
     <div class="br-prefs" data-prefs>
         <div class="br-pref">

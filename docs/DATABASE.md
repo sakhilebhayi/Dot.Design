@@ -23,7 +23,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 ## Tables
 
 <!-- BEGIN GENERATED: schema -->
-31 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
+32 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
 
 - **`ai_generation_logs`**: id integer, user_id integer, design_project_id integer?, prompt text, result_url varchar?, provider varchar, tokens_used integer?, created_at timestamp?, updated_at timestamp?
   - foreign keys: design_project_id -> design_projects.id on delete set null; user_id -> users.id on delete cascade
@@ -82,7 +82,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`design_tokens`**: id integer, token_set_id integer, name varchar, slug varchar, category varchar, value varchar, version integer, description text?, created_at timestamp?, updated_at timestamp?
   - indexes: unique (token_set_id, slug)
   - foreign keys: token_set_id -> token_sets.id on delete cascade
-- **`design_user_settings`**: id integer, user_id integer, mode varchar, snap boolean, grid boolean, rulers boolean, reduced_motion_pref varchar, last_format_key varchar?, onboarded_at timestamp?, created_at timestamp?, updated_at timestamp?
+- **`design_user_settings`**: id integer, user_id integer, mode varchar, snap boolean, grid boolean, rulers boolean, reduced_motion_pref varchar, last_format_key varchar?, onboarded_at timestamp?, created_at timestamp?, updated_at timestamp?, email_notifications boolean
   - indexes: unique (user_id)
   - foreign keys: user_id -> users.id on delete cascade
 - **`design_versions`**: id integer, design_project_id integer, user_id integer?, kind varchar, label varchar?, pages text, bytes integer, created_at timestamp
@@ -92,6 +92,8 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
   - indexes: (email); unique (claim_id)
 - **`dotsso_revocations`**: id integer, sub varchar, revoked_at_ms integer, created_at timestamp?, updated_at timestamp?
   - indexes: (sub)
+- **`notifications`**: id varchar, type varchar, notifiable_type varchar, notifiable_id integer, data text, read_at timestamp?, created_at timestamp?, updated_at timestamp?
+  - indexes: (notifiable_type, notifiable_id); (notifiable_type, notifiable_id, read_at)
 - **`team_invitations`**: id integer, team_id integer, email varchar, role varchar?, created_at timestamp?, updated_at timestamp?
   - indexes: unique (team_id, email)
   - foreign keys: team_id -> teams.id on delete cascade
@@ -110,7 +112,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`users`**: id integer, name varchar, email varchar, email_verified_at timestamp?, password varchar, remember_token varchar?, current_team_id integer?, profile_photo_path varchar?, created_at timestamp?, updated_at timestamp?, two_factor_secret text?, two_factor_recovery_codes text?, two_factor_confirmed_at timestamp?, is_platform_operator boolean, infodot_user_uuid varchar?
   - indexes: unique (email); unique (infodot_user_uuid)
 
-#### Migration files (34)
+#### Migration files (36)
 
 - `0001_01_01_000000_create_users_table`
 - `0001_01_01_000001_create_cache_table`
@@ -146,4 +148,6 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - `2026_11_11_900000_create_design_asset_folders_table`
 - `2026_11_12_100000_create_design_milestones_table`
 - `2026_11_18_000001_add_infodot_user_uuid_to_users`
+- `2026_11_30_000001_create_notifications_table`
+- `2026_11_30_000002_add_email_notifications_to_design_user_settings`
 <!-- END GENERATED: schema -->

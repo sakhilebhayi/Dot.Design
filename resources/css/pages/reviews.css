@@ -24,3 +24,9 @@
 @media (max-width: 40rem) {
     .lt-tabs .lt-tab { font-size: var(--lt-text-sm); padding-inline: var(--lt-space-2); }
 }
+
+/* EA-3: the notifications page reuses the review rows, with no thumbnail and a headline that wraps instead of truncating. */
+.rv-row--note { grid-template-columns: minmax(0, 1fr) auto; }
+.rv-row--note .rv-row__name { white-space: normal; overflow: visible; }
+.rv-row--note .rv-row__age { margin-left: 0; white-space: nowrap; }
+@media (max-width: 640px) { .rv-row--note { grid-template-columns: minmax(0, 1fr); } }

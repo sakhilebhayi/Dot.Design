@@ -27,6 +27,7 @@ class SettingsController extends StudioController
             'reduced_motion_pref' => ['sometimes', Rule::in(DesignUserSetting::MOTION)],
             'last_format_key' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-z0-9_.-]+$/'],
             'onboarded' => ['sometimes', 'boolean'],
+            'email_notifications' => ['sometimes', 'boolean'],
         ]);
 
         $settings = $this->settingsFor($request);
@@ -59,6 +60,7 @@ class SettingsController extends StudioController
             'reduced_motion_pref' => $settings->reduced_motion_pref,
             'last_format_key' => $settings->last_format_key,
             'onboarded' => $settings->onboarded_at !== null,
+            'email_notifications' => (bool) ($settings->email_notifications ?? true),
             'onboarded_at' => $settings->onboarded_at?->toIso8601String(),
         ];
     }

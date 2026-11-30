@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Studio;
 
+use App\Events\DesignAccessGranted;
 use App\Models\DesignProject;
 use App\Models\DesignProjectGrant;
 use App\Models\User;
@@ -47,6 +48,10 @@ class GrantController extends StudioController
         );
 
         $activity->record($request->user(), $project, 'grant.added', 'grant', $grant->id, ['user_id' => $userId, 'level' => $data['level']]);
+
+        if ($grant->wasRecentlyCreated) {
+            DesignAccessGranted::dispatch($grant, $project, (int) $request->user()->id);
+        }
 
         return response()->json(['status' => 'granted', 'grant' => $this->present($grant->load('user:id,name'))], 201);
     }

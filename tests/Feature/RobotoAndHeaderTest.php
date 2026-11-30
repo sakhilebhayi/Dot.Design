@@ -152,7 +152,7 @@ class RobotoAndHeaderTest extends TestCase
             $this->assertStringContainsString('class="dh-search"', $header, $path);
             $this->assertStringContainsString('data-dsw', $header, "{$path}: the platform switcher is in the header");
             $this->assertStringContainsString('class="dh-account"', $header, "{$path}: the account menu is on the right of the header");
-            $this->assertStringContainsString('aria-label="Reviews waiting for you"', $header, "{$path}: the bell");
+            $this->assertStringContainsString('aria-label="Notifications"', $header, "{$path}: the bell (EA-3: a panel of notifications)");
             $this->assertStringNotContainsString(' style="', $header, "{$path}: no inline style in the header (strict CSP)");
             $this->assertStringNotContainsString('<script', $header, $path);
         }
@@ -256,12 +256,14 @@ class RobotoAndHeaderTest extends TestCase
         $this->assertSame(1, Shell::waitingReviews($reviewer));
         $this->assertSame(0, Shell::waitingReviews($owner));
 
+        // EA-3: the bell is now the notifications panel; reviews waiting are linked from its foot.
         $mine = $this->header($this->actingAs($reviewer)->get(route('dashboard'))->getContent());
-        $this->assertStringContainsString('aria-label="Reviews waiting for you, 1 unread"', $mine);
+        $this->assertStringContainsString('1 review waiting for you', $mine);
         $this->assertStringContainsString('href="'.route('design.reviews.index').'"', $mine);
 
         $theirs = $this->header($this->actingAs($owner)->get(route('dashboard'))->getContent());
-        $this->assertStringContainsString('aria-label="Reviews waiting for you"', $theirs);
+        $this->assertStringContainsString('aria-label="Notifications"', $theirs);
+        $this->assertStringNotContainsString('waiting for you', $theirs);
         $this->assertStringNotContainsString('dh-badge', $theirs);
 
         DesignReview::query()->update(['status' => 'approved']);
