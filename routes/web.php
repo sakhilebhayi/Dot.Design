@@ -93,12 +93,17 @@ Route::middleware([
         Route::post('projects', [DesignProjectController::class, 'store'])->name('projects.store');
         Route::delete('projects/{project}', [DesignProjectController::class, 'destroy'])->name('projects.destroy');
 
-        Route::post('projects/{project}/canvases', [DesignCanvasController::class, 'store'])->name('projects.canvases.store');
-        Route::put('projects/{project}/canvases/{canvas}', [DesignCanvasController::class, 'update'])->name('projects.canvases.update');
-        Route::get('projects/{project}/canvases/{canvas}/export.svg', [DesignCanvasExportController::class, 'svg'])->name('projects.canvases.export.svg');
-        Route::get('projects/{project}/canvases/{canvas}/export.png', [DesignCanvasExportController::class, 'png'])->name('projects.canvases.export.png');
+        // EA-4 F-02: the v1 canvas, server-export and mock-AI endpoints. No view or script uses them since R-45 (the
+        // studio saves through PageStore and exports in the browser), so production does not register them; the tests
+        // keep exercising the code until EA-6 removes the v1 layer.
+        if (config('design.legacy_v1_api')) {
+            Route::post('projects/{project}/canvases', [DesignCanvasController::class, 'store'])->name('projects.canvases.store');
+            Route::put('projects/{project}/canvases/{canvas}', [DesignCanvasController::class, 'update'])->name('projects.canvases.update');
+            Route::get('projects/{project}/canvases/{canvas}/export.svg', [DesignCanvasExportController::class, 'svg'])->name('projects.canvases.export.svg');
+            Route::get('projects/{project}/canvases/{canvas}/export.png', [DesignCanvasExportController::class, 'png'])->name('projects.canvases.export.png');
 
-        Route::post('projects/{project}/ai-generations', [AiGenerationController::class, 'store'])->name('projects.ai-generations.store');
+            Route::post('projects/{project}/ai-generations', [AiGenerationController::class, 'store'])->name('projects.ai-generations.store');
+        }
 
         Route::post('assets', [DesignAssetController::class, 'store'])
             ->middleware('throttle:design-uploads')

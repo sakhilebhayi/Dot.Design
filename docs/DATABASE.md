@@ -26,6 +26,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 32 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
 
 - **`ai_generation_logs`**: id integer, user_id integer, design_project_id integer?, prompt text, result_url varchar?, provider varchar, tokens_used integer?, created_at timestamp?, updated_at timestamp?
+  - indexes: (created_at); (user_id)
   - foreign keys: design_project_id -> design_projects.id on delete set null; user_id -> users.id on delete cascade
 - **`brand_assets`**: id integer, brand_kit_id integer, design_asset_id integer, role varchar, label varchar?, created_at timestamp?, updated_at timestamp?
   - indexes: unique (brand_kit_id, design_asset_id, role)
@@ -112,7 +113,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`users`**: id integer, name varchar, email varchar, email_verified_at timestamp?, password varchar, remember_token varchar?, current_team_id integer?, profile_photo_path varchar?, created_at timestamp?, updated_at timestamp?, two_factor_secret text?, two_factor_recovery_codes text?, two_factor_confirmed_at timestamp?, is_platform_operator boolean, infodot_user_uuid varchar?
   - indexes: unique (email); unique (infodot_user_uuid)
 
-#### Migration files (36)
+#### Migration files (37)
 
 - `0001_01_01_000000_create_users_table`
 - `0001_01_01_000001_create_cache_table`
@@ -150,4 +151,5 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - `2026_11_18_000001_add_infodot_user_uuid_to_users`
 - `2026_11_30_000001_create_notifications_table`
 - `2026_11_30_000002_add_email_notifications_to_design_user_settings`
+- `2026_11_30_000003_index_ai_generation_logs`
 <!-- END GENERATED: schema -->

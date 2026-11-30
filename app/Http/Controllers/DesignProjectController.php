@@ -63,14 +63,17 @@ class DesignProjectController extends Controller
             ]);
         $data['user_id'] = $request->user()->id;
 
-        $project = DesignProject::create($data);
-        if ($format !== null) {
-            $meta->write($project, ['format_key' => $format['key']]);
-        }
-
-        // Every project starts with one editable page -- the editor
+        // EA-4 F-01: the project, its format and its first page are written together or not at all -- the editor
         // (show()) assumes a project always has at least one canvas.
-        $project->addPage();
+        $project = DB::transaction(function () use ($data, $format, $meta) {
+            $project = DesignProject::create($data);
+            if ($format !== null) {
+                $meta->write($project, ['format_key' => $format['key']]);
+            }
+            $project->addPage();
+
+            return $project;
+        });
 
         event(new DesignProjectCreated($project));
 

@@ -10,6 +10,7 @@ use App\Services\Design\ProjectAssets;
 use App\Services\Design\ShareService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -46,7 +47,7 @@ class PublicShareController extends Controller
             ->map(fn (DesignCanvas $page) => [
                 'number' => (int) $page->page_number,
                 'name' => $page->name,
-                'svg' => $this->svg->export($page, fn ($assetId) => $urls[(int) $assetId] ?? null),
+                'svg' => $this->pageSvg($page, $urls),
             ])->all();
 
         return response()->view('design.share', [
@@ -56,6 +57,26 @@ class PublicShareController extends Controller
             'canComment' => $share->permission === 'comment',
             'canDownload' => (bool) $share->download_allowed,
         ]);
+    }
+
+    /**
+     * EA-4 P-02: a page's SVG is rendered once per revision and cached; only the short-lived signed picture URLs, which
+     * change on every visit, are put in afterwards. The placeholder carries a key derived from APP_KEY, so text someone
+     * typed into a design can never be turned into a URL.
+     *
+     * @param  array<int, string>  $urls
+     */
+    private function pageSvg(DesignCanvas $page, array $urls): string
+    {
+        $mark = '@@dd'.substr(hash_hmac('sha256', 'share-svg', (string) config('app.key')), 0, 16).':';
+        $key = 'share-svg:v1:'.$page->id.':'.(int) $page->revision.':'.($page->updated_at?->getTimestamp() ?? 0).':'.sha1(implode(',', array_keys($urls)));
+
+        $svg = Cache::remember($key, now()->addDay(), fn () => $this->svg->export(
+            $page,
+            fn ($assetId) => isset($urls[(int) $assetId]) ? $mark.(int) $assetId.'@@' : null,
+        ));
+
+        return (string) preg_replace_callback('/'.preg_quote($mark, '/').'(\d+)@@/', fn ($m) => htmlspecialchars($urls[(int) $m[1]] ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'), (string) $svg);
     }
 
     /** A short-lived signed URL for one picture of the shared project. The link must still be live. */
