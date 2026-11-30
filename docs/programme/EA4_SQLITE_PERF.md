@@ -77,7 +77,7 @@ Under the EA-2 setting every save and every read succeeded, and the slowest save
 How to repeat: a multi-worker server in `public/`
 (`PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8491 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`;
 `php artisan serve` handled one request at a time on this machine), the seeded file in `.env`, then
-`USERS='[{"email":"perf1@example.test","project":1088,"page":13256,"rev":3}, ...]' node scripts/perf/concurrent-saves.mjs`
+`PERF_PASSWORD=<the PerfSeeder password> USERS='[{"email":"perf1@example.test","project":1088,"page":13256,"rev":3}, ...]' node scripts/perf/concurrent-saves.mjs`
 (one entry per person: one of their designs, its first page and that page's revision).
 
 ## 3. What this does not show

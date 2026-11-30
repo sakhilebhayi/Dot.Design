@@ -1,5 +1,5 @@
-// Usage (see docs/programme/EA4_SQLITE_PERF.md): a multi-worker PHP server on BASE, a seeded database (PerfSeeder, password
-// dev-pass-123) and USERS=[{email,project,page,rev}, ...]. Logs every user in, then all users save SAVES times and six read the
+// Usage (see docs/programme/EA4_SQLITE_PERF.md): a multi-worker PHP server on BASE, a seeded database (PerfSeeder; its
+// password in PERF_PASSWORD) and USERS=[{email,project,page,rev}, ...]. Logs every user in, then all users save SAVES times and six read the
 // designs list READS times, all at once. Prints latency percentiles and every error by status.
 // EA-4 M-01: concurrent writers and readers against `php artisan serve` with several workers, on the seeded SQLite file.
 const base = process.env.BASE || 'http://127.0.0.1:8491';
@@ -18,7 +18,7 @@ async function session(email) {
   const j = jar();
   let r = await fetch(base + '/login', { redirect: 'manual' }); j.set(r);
   const html = await r.text(); const token = html.match(/name="_token" value="([^"]+)"/)?.[1];
-  r = await fetch(base + '/login', { method: 'POST', redirect: 'manual', headers: { cookie: j.header(), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _token: token, email, password: 'dev-pass-123' }) }); j.set(r);
+  r = await fetch(base + '/login', { method: 'POST', redirect: 'manual', headers: { cookie: j.header(), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _token: token, email, password: process.env.PERF_PASSWORD }) }); j.set(r);
   if (r.status !== 302) { note('login ' + r.status); return null; }
   return j;
 }
