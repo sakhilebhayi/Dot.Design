@@ -117,7 +117,7 @@ final class DocumentSchema
         $keys = [];
 
         foreach ($fonts as $key => $font) {
-            if (is_string($key) && ! is_int($key)) {
+            if (is_string($key)) {
                 $keys[] = $key;
             } elseif (is_string($font)) {
                 $keys[] = $font;

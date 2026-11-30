@@ -41,8 +41,10 @@ name: Deploy to Production
 #   4. Installs TWO cron lines through the shared crontab block, with its
 #      lock and verified read-back (first run: the account total grows by 2):
 #        schedule:run  every minute; routes/console.php schedules the daily token-drift scan, the daily
-#                      Dot.Analytics snapshot (design:publish-metrics, 00:10 UTC) and the daily pruning of old
-#                      assistant proposals (design:prune-ai-proposals, 03:30).
+#                      Dot.Analytics snapshot (design:publish-metrics, 00:10 UTC), the daily pruning of old
+#                      assistant proposals (design:prune-ai-proposals, 03:30) and the retention prune
+#                      (design:prune-expired, 03:45). While DOT_CRON_ESSENTIAL_ONLY is on (owner order 2026-11-27) none
+#                      of these runs: none sends mail or notifications.
 #        queue:work --stop-when-empty --tries=3 --max-time=50  every minute, the
 #                      cPanel way (cron-driven, not a daemon), because QUEUE_CONNECTION=database. Queued work:
 #                      the Dot.Notify listener (App\Listeners\Integrations\SendDesignNotifications, only while

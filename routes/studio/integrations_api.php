@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Integrations\MembershipWebhookController;
+use App\Http\Middleware\LimitRequestBody;
 use Illuminate\Support\Facades\Route;
 
 // Server-to-server routes for the integrations agent. Loaded by StudioIntegrationsServiceProvider under the `api` middleware group and
@@ -8,5 +9,5 @@ use Illuminate\Support\Facades\Route;
 
 // InfoDot -> Design: a company's membership changed. Answers 401 for everything unless DESIGN_INTEGRATION_MEMBERSHIP is on and the signature is valid.
 Route::post('ecosystem/membership', MembershipWebhookController::class)
-    ->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestBody::class.':65536'])
+    ->middleware(['throttle:60,1', LimitRequestBody::class.':65536'])
     ->name('design.integrations.membership');

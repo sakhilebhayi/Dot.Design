@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Support\Design\DesignAccess;
 use App\Support\Design\DesignCapability;
 use App\Support\Design\ReviewStatus;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -159,7 +158,7 @@ class ReviewService
     /**
      * The review inbox: reviews assigned to the user, or requested by them. Eager loads what the list shows.
      *
-     * @return Collection<int, DesignReview>
+     * @return \Illuminate\Database\Eloquent\Collection<int, DesignReview>
      */
     public function inbox(User $user, string $box, ?string $status = null, int $limit = 100)
     {

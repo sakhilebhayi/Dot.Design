@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class TextGuardTest extends TestCase
 {
-    private const SOURCE = "Sale poster for Thandi Bakery. Call 082 123 4567, visit www.thandis.co.za, hi@thandis.co.za, @thandisbakery. Pies R1 299.50 on 25 December. 50% off";
+    private const SOURCE = 'Sale poster for Thandi Bakery. Call 082 123 4567, visit www.thandis.co.za, hi@thandis.co.za, @thandisbakery. Pies R1 299.50 on 25 December. 50% off';
 
     #[DataProvider('supported')]
     public function test_supported_text(string $text): void

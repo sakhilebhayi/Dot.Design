@@ -1,0 +1,21 @@
+# EA-6 O-04: weekly update pull requests. Each one runs the full CI (tests, PostgreSQL, quality, a11y, smoke) and is
+# merged only on green and with the owner's go-ahead, like every other change; nothing deploys on merge.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      laravel-and-symfony:
+        patterns: ["laravel/*", "symfony/*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,11 +1,13 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    # EA-6 Q-01: the 172 errors known on 2026-11-30 (mostly relations without generics read as a bare Model). CI fails on any
+    # new error; regenerate the baseline only to shrink it: vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
+    - phpstan-baseline.neon
 
 parameters:
     level: 5
     paths:
         - app
-    excludePaths:
-        - app/Console/Kernel.php
+    reportUnmatchedIgnoredErrors: true
     parallel:
         maximumNumberOfProcesses: 1
