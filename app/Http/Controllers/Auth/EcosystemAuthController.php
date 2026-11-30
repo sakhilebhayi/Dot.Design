@@ -49,8 +49,9 @@ class EcosystemAuthController extends Controller
 
     /**
      * Login CSRF: a form on another site could sign a visitor in as someone else (the attacker's own valid
-     * token). A browser names the page that posted a cross-site form in Origin, so only InfoDot's launch page,
-     * on this app's parent domain (tasks.infodot.co.za -> infodot.co.za), is accepted.
+     * token). A browser names the page that posted a cross-site form in Origin (or Referer), so only InfoDot's
+     * launch page, exactly the host of the configured redeem URL, is accepted. Fails closed (EA-1 S-03): no named
+     * origin is accepted only for a same-origin request, and without a configured InfoDot address nothing is.
      */
     private function postedFromInfoDot(Request $request): bool
     {
@@ -60,23 +61,16 @@ class EcosystemAuthController extends Controller
             : parse_url((string) $request->headers->get('Referer', ''), PHP_URL_HOST);
 
         if (! is_string($host) || $host === '') {
-            return in_array($request->headers->get('Sec-Fetch-Site'), ['same-origin', 'same-site'], true);
+            return $request->headers->get('Sec-Fetch-Site') === 'same-origin';
         }
 
-        $host = strtolower($host);
-
-        // When this app knows InfoDot's address, exactly that origin is accepted, not a sibling subdomain.
         $infodot = parse_url((string) config('ecosystem.infodot.redeem_url', ''), PHP_URL_HOST);
 
-        if (is_string($infodot) && $infodot !== '') {
-            return $host === strtolower($infodot);
+        if (! is_string($infodot) || $infodot === '') {
+            return false;
         }
 
-        // An app without that setting falls back to its own parent domain.
-        $self = strtolower($request->getHost());
-        $parent = str_contains($self, '.') ? substr($self, strpos($self, '.') + 1) : $self;
-
-        return $host === $self || $host === $parent || str_ends_with($host, '.'.$parent);
+        return strtolower($host) === strtolower($infodot);
     }
 
     private function refused(bool $unavailable = false): RedirectResponse

@@ -22,7 +22,7 @@ use Laravel\Jetstream\Jetstream;
  */
 class ApplyMembershipChange
 {
-    /** @param  array{event: string, team_uuid: string, email?: string|null, role?: string|null}  $change */
+    /** @param  array{event: string, team_uuid: string, email?: string|null, user_uuid?: string|null, role?: string|null}  $change */
     public function __invoke(array $change): void
     {
         $team = Team::where('infodot_team_uuid', $change['team_uuid'])->first();
@@ -41,12 +41,34 @@ class ApplyMembershipChange
         });
     }
 
-    /** @param  array<string, mixed>  $change */
+    /**
+     * The person a change is about. InfoDot's user uuid wins when it is sent: it cannot be changed by the person, unlike an
+     * email address (EA-1 S-01). The email address is the fallback for accounts not yet linked to InfoDot, and is only
+     * trusted for an account that is not linked to some other InfoDot user.
+     *
+     * @param  array<string, mixed>  $change
+     */
     private function person(array $change): ?User
     {
-        return filled($change['email'] ?? null)
-            ? User::whereRaw('lower(email) = ?', [strtolower((string) $change['email'])])->first()
-            : null;
+        if (filled($change['user_uuid'] ?? null)) {
+            $linked = User::where('infodot_user_uuid', (string) $change['user_uuid'])->first();
+
+            if ($linked) {
+                return $linked;
+            }
+        }
+
+        if (! filled($change['email'] ?? null)) {
+            return null;
+        }
+
+        $user = User::whereRaw('lower(email) = ?', [strtolower((string) $change['email'])])->first();
+
+        if ($user && filled($change['user_uuid'] ?? null) && filled($user->infodot_user_uuid) && $user->infodot_user_uuid !== $change['user_uuid']) {
+            return null;
+        }
+
+        return $user;
     }
 
     private function remove(Team $team, ?User $user, string $reason): void

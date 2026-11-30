@@ -41,7 +41,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 ## Routes
 
 <!-- BEGIN GENERATED: routes -->
-172 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
+173 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
 
 #### Projects, pages, history, sharing, review
 
@@ -136,7 +136,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | GET | `/teams/create` | `teams.create` | signed in |  | `Laravel\Jetstream\Http\Controllers\Livewire\TeamController@create` |
 | GET | `/teams/{team}` | `teams.show` | signed in |  | `Laravel\Jetstream\Http\Controllers\Livewire\TeamController@show` |
 | GET | `/terms-of-service` | `terms.show` | public |  | `Laravel\Jetstream\Http\Controllers\Livewire\TermsOfServiceController@show` |
-| GET | `/up` | `` | public |  | `Closure` |
+| GET | `/up` | `` | public |  | `Illuminate\Foundation\Http\HealthCheck` |
 | GET | `/user/confirm-password` | `password.confirm` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmablePasswordController@show` |
 | POST | `/user/confirm-password` | `password.confirm.store` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmablePasswordController@store` |
 | GET | `/user/confirmed-password-status` | `password.confirmation` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController@show` |
@@ -232,6 +232,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | GET | `/design/search` | `design.search` | signed in | `throttle:60,1` | `Studio\SearchController` |
 | GET | `/design/settings` | `design.settings.show` | signed in |  | `Studio\SettingsController@show` |
 | PUT | `/design/settings` | `design.settings.update` | signed in |  | `Studio\SettingsController@update` |
+| DELETE | `/design/settings/account` | `design.settings.delete-account` | signed in | `throttle:6,1` | `Studio\DeleteAccountController@destroy` |
 | GET | `/design/settings/my-data` | `design.settings.my-data` | signed in | `throttle:design-exports` | `Studio\MyDataController@download` |
 | GET | `/design/studio-settings` | `design.settings` | signed in |  | `Studio\SettingsPageController@show` |
 | GET | `/design/studio/elements` | `design.studio.elements` | signed in |  | `Studio\EditorLibraryController@elements` |
