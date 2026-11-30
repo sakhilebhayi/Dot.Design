@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -29,6 +30,8 @@ class NotificationController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        // Not a uuid is a 404 before any query (PostgreSQL would refuse to compare it with the uuid column).
+        abort_unless(Str::isUuid($id), 404);
         $notification = $user->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
 

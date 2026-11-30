@@ -124,6 +124,7 @@ class DesignNotificationsTest extends TestCase
         $ownerNote = $w['owner']->fresh()->notifications()->first();
 
         $this->actingAs($w['admin'])->get(route('design.notifications.open', $ownerNote->id))->assertNotFound();
+        $this->actingAs($w['admin'])->get(route('design.notifications.open', '1'))->assertNotFound();
         $this->actingAs($w['admin'])->post(route('design.notifications.read-all'))->assertRedirect();
 
         $this->assertNull($ownerNote->fresh()->read_at);
