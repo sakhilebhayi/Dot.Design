@@ -70,9 +70,12 @@ return [
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
         ],
 
+        // EA-3 E-03: a logged email holds reset links, invitation links and sign-in claim codes, so it never goes to
+        // laravel.log (which server-logs.yml prints into the public Actions log): it goes to storage/logs/mail-*.log,
+        // kept two days.
         'log' => [
             'transport' => 'log',
-            'channel' => env('MAIL_LOG_CHANNEL'),
+            'channel' => env('MAIL_LOG_CHANNEL', 'mail'),
         ],
 
         'array' => [
@@ -111,8 +114,9 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        // EA-3 E-06: never empty. MAIL_FROM_ADDRESS=null in a .env is read as null, which breaks every email.
+        'address' => env('MAIL_FROM_ADDRESS') ?: 'no-reply@infodot.co.za',
+        'name' => env('MAIL_FROM_NAME') ?: 'Dot.Design',
     ],
 
 ];

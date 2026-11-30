@@ -21,6 +21,7 @@ class SettingsPageController extends Controller
                 'grid' => (bool) $settings->grid,
                 'rulers' => (bool) $settings->rulers,
                 'reduced_motion_pref' => $settings->reduced_motion_pref,
+                'email_notifications' => (bool) ($settings->email_notifications ?? true),
             ],
         ]);
     }

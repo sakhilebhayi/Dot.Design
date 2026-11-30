@@ -90,7 +90,7 @@ Severity follows the brief. "Owner" marks an item that needs the owner's access,
 | --- | --- | --- | --- |
 | F-01 | Medium | The v1 project create writes the project, its meta and its first page without a transaction; a failure leaves a project with no pages, which the editor cannot open | `DesignProjectController.php:66-73` |
 | F-02 | Medium | Four v1 endpoints are reachable but unused by any view or script: `canvases.store/update`, server-side `export.svg/png` (rendered in the request) and `ai-generations.store` (mock). This is dead attack surface | `routes/web.php:94-100` |
-| F-03 | Low | The queue worker runs once an hour, so queued notifications can arrive up to about 60 minutes late | `deploy.yml:579` (`$QMIN * * * *`) |
+| F-03 | ~~Low~~ Withdrawn | The audit read the queue line as hourly. It is not: `QMIN` is `0-59/2` or `1-59/2`, so the worker runs every 2 minutes (corrected in EA-3) | `deploy.yml` (`QMIN=...-59/2`) |
 | F-04 | Low | A manual version snapshot reads pages outside a transaction; two automatic snapshots can race | `VersionService.php:57-89` |
 | F-05 | Low | Deleting an asset checks usage, then deletes (check-then-act); a save in between can lose a placed picture | `AssetStudioController.php:217-232` |
 | F-06 | Low | Comment listing caps threads at 500 but loads replies without a limit | `CommentController.php:37` |

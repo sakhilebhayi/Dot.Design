@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Jetstream\Contracts\InvitesTeamMembers;
 use Laravel\Jetstream\Events\InvitingTeamMember;
 use Laravel\Jetstream\Jetstream;
 use Laravel\Jetstream\Mail\TeamInvitation;
 use Laravel\Jetstream\Rules\Role;
+use Throwable;
 
 class InviteTeamMember implements InvitesTeamMembers
 {
@@ -34,7 +36,17 @@ class InviteTeamMember implements InvitesTeamMembers
             'role' => $role,
         ]);
 
-        Mail::to($email)->send(new TeamInvitation($invitation));
+        // EA-3 E-04: an invitation nobody received must not stay behind, or "already invited" would block the retry.
+        try {
+            Mail::to($email)->send(new TeamInvitation($invitation));
+        } catch (Throwable $e) {
+            $invitation->delete();
+            report($e);
+
+            throw ValidationException::withMessages([
+                'email' => __('The invitation email could not be sent, so nothing was saved. Please try again in a few minutes.'),
+            ])->errorBag('addTeamMember');
+        }
     }
 
     /**

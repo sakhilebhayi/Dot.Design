@@ -41,7 +41,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 ## Routes
 
 <!-- BEGIN GENERATED: routes -->
-173 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
+176 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
 
 #### Projects, pages, history, sharing, review
 
@@ -227,6 +227,9 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | GET | `/design/activity` | `design.activity.index` | signed in |  | `Studio\ActivityController@workspace` |
 | GET | `/design/activity/log` | `design.activity.page` | signed in |  | `Studio\ActivityPageController@index` |
 | POST | `/design/milestones/{key}` | `design.milestones.seen` | signed in |  | `Studio\MilestoneController@seen` |
+| GET | `/design/notifications` | `design.notifications.index` | signed in |  | `Studio\NotificationController@index` |
+| POST | `/design/notifications/read-all` | `design.notifications.read-all` | signed in |  | `Studio\NotificationController@readAll` |
+| GET | `/design/notifications/{id}/open` | `design.notifications.open` | signed in |  | `Studio\NotificationController@open` |
 | GET | `/design/review` | `design.reviews.index` | signed in |  | `Studio\ReviewInboxController@index` |
 | GET | `/design/reviews` | `design.reviews.inbox` | signed in |  | `Studio\ReviewController@inbox` |
 | GET | `/design/search` | `design.search` | signed in | `throttle:60,1` | `Studio\SearchController` |
