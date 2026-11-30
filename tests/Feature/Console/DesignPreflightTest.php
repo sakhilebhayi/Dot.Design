@@ -191,6 +191,10 @@ class DesignPreflightTest extends TestCase
 
     public function test_the_sqlite_settings_pass_as_shipped(): void
     {
+        if (config('database.default') !== 'sqlite') {
+            $this->markTestSkipped('The SQLite settings check runs only on SQLite (the PostgreSQL CI suite).');
+        }
+
         [, $out] = $this->run_();
 
         $this->assertSame('PASS', $this->statusOf($out, 'SQLite settings'), $out);
@@ -198,6 +202,10 @@ class DesignPreflightTest extends TestCase
 
     public function test_deferred_sqlite_transactions_fail_in_production_and_warn_elsewhere(): void
     {
+        if (config('database.default') !== 'sqlite') {
+            $this->markTestSkipped('The SQLite settings check runs only on SQLite (the PostgreSQL CI suite).');
+        }
+
         config(['database.connections.sqlite.transaction_mode' => 'DEFERRED']);
 
         [, $out] = $this->run_();
