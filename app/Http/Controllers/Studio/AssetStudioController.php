@@ -219,19 +219,31 @@ class AssetStudioController extends StudioController
                 return ['ok' => false, 'message' => 'You cannot delete this picture. Only the person who uploaded it, or a workspace admin, can.'];
             }
 
-            $placed = $usage->designsFor($asset->id);
-            $hidden = $asset->placementsIncludingHidden()['hidden'];
-
-            if ($placed !== [] || $hidden > 0) {
-                $where = $placed !== [] ? $placed[0]['project'].', page '.$placed[0]['pages'][0] : 'a design in your workspace';
-
-                return ['ok' => false, 'message' => "It is placed on {$where}. Remove it from the design first."];
-            }
-
             $assetId = $asset->id;
             $assetName = $asset->name;
             $ownerId = $asset->user_id;
-            $asset->delete();
+
+            // EA-4 F-05: the "is it placed anywhere?" check and the delete happen in one transaction, so a save that
+            // places the picture cannot slip in between (on SQLite the IMMEDIATE transaction holds off every writer).
+            $refusal = DB::transaction(function () use ($asset, $usage): ?string {
+                DesignAsset::withoutGlobalScopes()->whereKey($asset->id)->lockForUpdate()->value('id');
+                $placed = $usage->designsFor($asset->id);
+                $hidden = $asset->placementsIncludingHidden()['hidden'];
+
+                if ($placed !== [] || $hidden > 0) {
+                    $where = $placed !== [] ? $placed[0]['project'].', page '.$placed[0]['pages'][0] : 'a design in your workspace';
+
+                    return "It is placed on {$where}. Remove it from the design first.";
+                }
+
+                $asset->delete();
+
+                return null;
+            });
+
+            if ($refusal !== null) {
+                return ['ok' => false, 'message' => $refusal];
+            }
 
             try {
                 $asset->deleteStoredFile();

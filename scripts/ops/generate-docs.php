@@ -20,7 +20,7 @@ require __DIR__.'/../../vendor/autoload.php';
 
 // A throw-away database and no caches: the generator must give the same answer on every machine.
 $pinned = [
-    'APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'ALLOW_REGISTRATION' => 'false',
+    'APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'ALLOW_REGISTRATION' => 'false', 'DESIGN_LEGACY_V1_API' => 'false',
     'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array',
     'APP_CONFIG_CACHE' => sys_get_temp_dir().'/design-docs-no-config-cache.php',
     'APP_ROUTES_CACHE' => sys_get_temp_dir().'/design-docs-no-routes-cache.php',

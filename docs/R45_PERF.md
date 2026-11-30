@@ -2,7 +2,7 @@
 
 Everything here was measured, not guessed. Decisions: `docs/R45_DECISIONS.md` D-1500 to D-1514. Tools live in `scripts/perf/` and `tests/Perf/` and are listed at the end so any number can be reproduced.
 
-Production is PostgreSQL on a shared cPanel host (no Node at runtime, cron-driven queue). Tests use SQLite; `phpunit.pgsql.xml` runs the same suite on PostgreSQL.
+Production is **SQLite** on a shared cPanel host (the figures below were taken on PostgreSQL; the SQLite figures are in `docs/programme/EA4_SQLITE_PERF.md`) (no Node at runtime, cron-driven queue). Tests use SQLite; `phpunit.pgsql.xml` runs the same suite on PostgreSQL.
 
 ## Method
 

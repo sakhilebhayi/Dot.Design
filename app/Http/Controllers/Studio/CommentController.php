@@ -34,7 +34,8 @@ class CommentController extends StudioController
             ->when($request->filled('page_id'), fn ($q) => $q->where('page_id', (int) $request->query('page_id')))
             ->when($request->filled('element_id'), fn ($q) => $q->where('element_id', (string) $request->query('element_id')))
             ->when($request->query('resolved') !== null && $request->query('resolved') !== '', fn ($q) => $request->boolean('resolved') ? $q->whereNotNull('resolved_at') : $q->whereNull('resolved_at'))
-            ->with(['author:id,name', 'replies.author:id,name'])
+            // EA-4 F-06: replies are bounded per thread as well as threads per listing.
+            ->with(['author:id,name', 'replies' => fn ($q) => $q->with('author:id,name')->limit((int) config('design.studio.comments.max_replies_per_thread', 200))])
             ->orderBy('id')
             ->limit($max)
             ->get();

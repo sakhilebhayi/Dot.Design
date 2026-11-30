@@ -13,6 +13,9 @@
 
 return [
 
+    // EA-4 F-02: the retired v1 endpoints (routes/web.php). Off in production; phpunit turns it on until EA-6 removes them.
+    'legacy_v1_api' => (bool) env('DESIGN_LEGACY_V1_API', false),
+
     'assets' => [
         // Private disk (config/filesystems.php). Never point this at "public":
         // files are only ever served through the policy-checked route.
@@ -112,6 +115,7 @@ return [
             'max_length' => 2000,
             'max_mentions' => 20,
             'max_per_listing' => 500,
+            'max_replies_per_thread' => 200,
         ],
 
         // How long a client-supplied Idempotency-Key is remembered for page creation.

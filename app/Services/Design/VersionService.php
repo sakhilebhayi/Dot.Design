@@ -54,23 +54,35 @@ class VersionService
 
     public function snapshot(DesignProject $project, string $kind, ?User $user = null, ?string $label = null): DesignVersion
     {
-        $pages = $this->capture($project);
         $label = $label === null ? null : mb_substr(trim($label), 0, (int) config('design.studio.versions.max_label_length', 80));
 
-        $version = DesignVersion::create([
-            'design_project_id' => $project->id,
-            'user_id' => $user?->id,
-            'kind' => $kind,
-            'label' => $label === '' ? null : $label,
-            'pages' => $pages,
-            'bytes' => strlen((string) json_encode($pages)),
-        ]);
+        // EA-4 F-04: the pages are read and the version written in one transaction, with the project row locked, so a
+        // save landing half-way cannot give a snapshot mixing old and new pages. Inside the save path's transaction this
+        // is a savepoint; on SQLite the IMMEDIATE transaction already serialises writers.
+        return DB::transaction(function () use ($project, $kind, $user, $label) {
+            $this->lockProject($project);
+            $pages = $this->capture($project);
 
-        if ($kind === 'auto') {
-            $this->prune($project);
-        }
+            $version = DesignVersion::create([
+                'design_project_id' => $project->id,
+                'user_id' => $user?->id,
+                'kind' => $kind,
+                'label' => $label === '' ? null : $label,
+                'pages' => $pages,
+                'bytes' => strlen((string) json_encode($pages)),
+            ]);
 
-        return $version;
+            if ($kind === 'auto') {
+                $this->prune($project);
+            }
+
+            return $version;
+        });
+    }
+
+    private function lockProject(DesignProject $project): void
+    {
+        DesignProject::withoutGlobalScopes()->whereKey($project->id)->lockForUpdate()->value('id');
     }
 
     /**
@@ -80,11 +92,16 @@ class VersionService
     public function maybeAutoSnapshot(DesignProject $project, ?User $user): ?DesignVersion
     {
         $interval = (int) config('design.studio.versions.auto_interval_minutes', 10);
-        $recent = DesignVersion::where('design_project_id', $project->id)
-            ->where('created_at', '>', now()->subMinutes($interval))
-            ->exists();
 
-        return $recent ? null : $this->snapshot($project, 'auto', $user);
+        // EA-4 F-04: two saves at once must not both decide "no recent snapshot": the check runs under the project lock.
+        return DB::transaction(function () use ($project, $user, $interval) {
+            $this->lockProject($project);
+            $recent = DesignVersion::where('design_project_id', $project->id)
+                ->where('created_at', '>', now()->subMinutes($interval))
+                ->exists();
+
+            return $recent ? null : $this->snapshot($project, 'auto', $user);
+        });
     }
 
     /**

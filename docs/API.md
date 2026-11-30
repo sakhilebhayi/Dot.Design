@@ -41,7 +41,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 ## Routes
 
 <!-- BEGIN GENERATED: routes -->
-176 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
+171 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
 
 #### Projects, pages, history, sharing, review
 
@@ -55,7 +55,6 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | GET | `/design/projects/{project}` | `design.projects.show` | signed in |  | `Studio\EditorController@show` |
 | PUT | `/design/projects/{project}` | `design.projects.update` | signed in |  | `Studio\ProjectController@update` |
 | GET | `/design/projects/{project}/activity` | `design.projects.activity` | signed in |  | `Studio\ActivityController@project` |
-| POST | `/design/projects/{project}/ai-generations` | `design.projects.ai-generations.store` | signed in |  | `AiGenerationController@store` |
 | GET | `/design/projects/{project}/assets/{asset}/file` | `design.projects.assets.file` | signed in |  | `Studio\ProjectAssetController@file` |
 | POST | `/design/projects/{project}/assistant/improve` | `design.assistant.improve` | signed in | `throttle:design-ai` | `Studio\AiProposalController@improve` |
 | POST | `/design/projects/{project}/assistant/proposals` | `design.assistant.proposals.store` | signed in | `throttle:design-briefs` | `Studio\AiProposalController@store` |
@@ -63,10 +62,6 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | PUT | `/design/projects/{project}/brand-kit` | `design.projects.brand.link` | signed in |  | `Studio\BrandProjectController@link` |
 | POST | `/design/projects/{project}/brand/apply` | `design.projects.brand.apply` | signed in |  | `Studio\BrandProjectController@apply` |
 | POST | `/design/projects/{project}/brand/dismiss` | `design.projects.brand.dismiss` | signed in |  | `Studio\BrandProjectController@dismiss` |
-| POST | `/design/projects/{project}/canvases` | `design.projects.canvases.store` | signed in |  | `DesignCanvasController@store` |
-| PUT | `/design/projects/{project}/canvases/{canvas}` | `design.projects.canvases.update` | signed in |  | `DesignCanvasController@update` |
-| GET | `/design/projects/{project}/canvases/{canvas}/export.png` | `design.projects.canvases.export.png` | signed in |  | `DesignCanvasExportController@png` |
-| GET | `/design/projects/{project}/canvases/{canvas}/export.svg` | `design.projects.canvases.export.svg` | signed in |  | `DesignCanvasExportController@svg` |
 | GET | `/design/projects/{project}/comments` | `design.projects.comments.index` | signed in |  | `Studio\CommentController@index` |
 | POST | `/design/projects/{project}/comments` | `design.projects.comments.store` | signed in | `throttle:design-comments` | `Studio\CommentController@store` |
 | DELETE | `/design/projects/{project}/comments/{comment}` | `design.projects.comments.destroy` | signed in | `throttle:design-comments` | `Studio\CommentController@destroy` |
