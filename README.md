@@ -8,7 +8,7 @@
 
 <br />
 
-Part of the Dot Ecosystem &nbsp;·&nbsp; live at `https://design.infodot.co.za` &nbsp;·&nbsp; Laravel 13 &nbsp;·&nbsp; PHP 8.3+ &nbsp;·&nbsp; PostgreSQL
+Part of the Dot Ecosystem &nbsp;·&nbsp; live at `https://design.infodot.co.za` &nbsp;·&nbsp; Laravel 13 &nbsp;·&nbsp; PHP 8.3+ &nbsp;·&nbsp; SQLite (PostgreSQL supported)
 
 </div>
 
@@ -35,7 +35,7 @@ Dot.Design is the visual-creation platform of the Dot ecosystem. A person who is
 ## How it is built, on one page
 
 ```
- browser                                                       server (Laravel 13, PHP 8.3+, PostgreSQL)
+ browser                                                       server (Laravel 13, PHP 8.3+, SQLite)
  ──────────────────────────────────────────────                ──────────────────────────────────────────────
  resources/js/studio/                                          routes/studio/*.php   one file per area
    doc/      document model, schema (shared JSON)                app/Http/Controllers/Studio/**  thin controllers
@@ -94,7 +94,7 @@ CI (`.github/workflows/ci.yml`) runs the PHP suite, the JS suite with the build 
 
 ## Deploy
 
-Manual, from GitHub Actions: `gh workflow run deploy.yml -f confirm=deploy`. It runs the CI gate, builds the frontend on the runner, takes a rollback copy and a `pg_dump` on the host, updates the code, migrates, seeds templates, runs `design:preflight`, installs the cron lines and smoke-checks the live site. Everything the host and `.env` must have, the first-deploy checklist, rollback and the cron lines are in **`docs/deployment.md`**; what the owner does after a deploy (operator, assistant key, integrations, backups, revoking share links, deleting a workspace) is in **`docs/R45_OPERATIONS.md`**.
+Manual, from GitHub Actions: `gh workflow run deploy.yml -f confirm=deploy`. It runs the CI gate, builds the frontend on the runner, takes a rollback copy and a consistent database restore point on the host, ships exactly the commit it tested, updates the code, migrates, seeds templates, runs `design:preflight`, installs the cron lines and smoke-checks the live site. Everything the host and `.env` must have, the first-deploy checklist, rollback and the cron lines are in **`docs/deployment.md`**; what the owner does after a deploy (operator, assistant key, integrations, backups, revoking share links, deleting a workspace) is in **`docs/R45_OPERATIONS.md`**.
 
 ## Documentation index
 

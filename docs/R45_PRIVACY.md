@@ -66,7 +66,7 @@ Technical notes for the Information Officer to confirm; the app does not decide 
 | Security log | 14 days | `LOG_STACK=daily`, `LOG_DAILY_DAYS=14` (host `.env`) |
 | Designs, comments, reviews, kits, templates, pictures | until the business deletes them, or the account-deletion rules apply | `AccountErasure` |
 | Crash-recovery copy of an unsaved page (in the browser) | removed when saved; 30 days at most | `recovery.js` |
-| Backups | not covered: a host matter. A deleted record leaves a backup only when the backup rotates | not verified in this review |
+| Backups | deploy restore points: newest five SQLite copies (`~/dot-design-db-*.sqlite`), replaced at each deploy; on-demand InfoDot `backups.yml` archives under that workflow's retention; `scripts/ops/backup.sh` keeps 14 when its cron line is installed (not installed: nightly backups are paused by owner order since 2026-11-27). A deleted record remains in a backup until that backup is replaced | EA-2 (O-02, D-04) |
 
 Periods are config (`config/design.php` `retention`, environment variables `DESIGN_RETENTION_*`). The command refuses periods below a floor (30 days for the audit trail and exports, 7 for links and image logs) so a typo cannot erase everything; `--dry-run` counts without deleting.
 

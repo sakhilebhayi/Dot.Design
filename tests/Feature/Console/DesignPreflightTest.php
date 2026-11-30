@@ -189,6 +189,28 @@ class DesignPreflightTest extends TestCase
         $this->assertStringNotContainsString('super-secret-value', $out);
     }
 
+    public function test_the_sqlite_settings_pass_as_shipped(): void
+    {
+        [, $out] = $this->run_();
+
+        $this->assertSame('PASS', $this->statusOf($out, 'SQLite settings'), $out);
+    }
+
+    public function test_deferred_sqlite_transactions_fail_in_production_and_warn_elsewhere(): void
+    {
+        config(['database.connections.sqlite.transaction_mode' => 'DEFERRED']);
+
+        [, $out] = $this->run_();
+        $this->assertSame('WARN', $this->statusOf($out, 'SQLite settings'), $out);
+        $this->assertStringContainsString('not IMMEDIATE', $out);
+
+        $this->app['env'] = 'production';
+        config(['app.env' => 'production']);
+        [$code, $out] = $this->run_();
+        $this->assertSame(1, $code);
+        $this->assertSame('FAIL', $this->statusOf($out, 'SQLite settings'), $out);
+    }
+
     public function test_production_with_debug_on_fails(): void
     {
         $this->app['env'] = 'production';
