@@ -20,7 +20,7 @@ try {
     await c.eval(`localStorage.setItem('dot-design-debug','1')`);
     await openEditor({ c, base }, fx.rich);
 
-    const active = () => c.eval(`(() => { const a = document.activeElement; if (!a) return ''; return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + '.' + (typeof a.className === 'string' ? a.className.split(' ')[0] : '') + '[' + (a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 30)) + ']'; })()`);
+    const active = () => c.eval(`(() => { const a = document.activeElement; if (!a) return ''; return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + '.' + (typeof a.className === 'string' ? a.className.split(' ')[0] : '') + '[' + (a.getAttribute('aria-label') || (a.labels && a.labels[0] ? a.labels[0].textContent.trim() : '') || (a.textContent || '').trim().slice(0, 30)) + ']'; })()`);
     const live = () => c.eval(`[...document.querySelectorAll('[role=status]')].map(e => e.textContent.trim()).filter(Boolean).join(' | ')`);
     const sel = () => c.eval(`window.__studio.studio.getState().selection`);
     const el = (id) => c.eval(`(() => { const s = window.__studio.studio.getState(); const f = (list) => { for (const e of list) { if (e.id === ${JSON.stringify(id)}) return e; if (e.children) { const r = f(e.children); if (r) return r; } } }; const e = f(s.doc.pages.find(p => p.id === s.activePageId).elements); return e && { x: e.x, y: e.y, width: e.width, height: e.height, text: e.text, name: e.name }; })()`);
@@ -31,7 +31,7 @@ try {
     await c.eval('document.activeElement.blur(); window.scrollTo(0,0)');
     await c.key('Tab');
     const first = await active();
-    check('first Tab stop is the skip link', /lt-skip/.test(first), first);
+    check('first Tab stop is the skip link', /lt-skip|dh-skip/.test(first), first);
     check('skip link shows a visible focus ring', await focusRing());
     await c.key('Enter'); await sleep(150);
     check('skip link moves focus to the canvas', /st-stage/.test(await active()), await active());
@@ -39,7 +39,7 @@ try {
     // 2. full tab walk: every stop is reachable, none traps, count recorded
     await c.eval('document.activeElement.blur()');
     const stops = [];
-    for (let i = 0; i < 400; i++) { await c.key("Tab"); const a = await active(); stops.push(a); if (i > 3 && (a === stops[0] || /lt-skip/.test(a))) break; }
+    for (let i = 0; i < 400; i++) { await c.key("Tab"); const a = await active(); stops.push(a); if (i > 3 && (a === stops[0] || /lt-skip|dh-skip/.test(a))) break; }
     const unnamed = stops.filter((s) => /\[\]$/.test(s));
     check('tab walk wraps without a trap', stops.length < 400, `${stops.length} stops` + (stops.length >= 400 ? ' ... ' + stops.slice(40, 52).join(' | ') : ''));
     check('every tab stop has a name', unnamed.length === 0, unnamed.slice(0, 3).join(' '));

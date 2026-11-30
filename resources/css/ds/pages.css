@@ -95,7 +95,9 @@ a.lt-contact:hover .lt-contact__stage .lt-frame, a.lt-contact:focus-visible .lt-
 .lt-errorcode { font-family: var(--lt-font-display); font-weight: 700; font-size: clamp(4rem, 14vw, 7.5rem); letter-spacing: var(--dot-text-display-ls); line-height: 1; color: var(--lt-ink); }
 
 /* prose (policy pages) */
-.lt-prose { --tw-prose-body: var(--lt-ink-2); --tw-prose-headings: var(--lt-ink); --tw-prose-links: var(--lt-accent); --tw-prose-bold: var(--lt-ink); --tw-prose-bullets: var(--lt-ink-3); --tw-prose-hr: var(--lt-rule); --tw-prose-quotes: var(--lt-ink); --tw-prose-counters: var(--lt-ink-3); --tw-prose-code: var(--lt-ink); --tw-prose-th-borders: var(--lt-rule-strong); --tw-prose-td-borders: var(--lt-rule); max-width: 46rem; }
+/* EA-5 U-01: Tailwind's .prose is emitted after this file and set its own grey ink, which won in dark mode (1.07:1 on the
+   legal pages). The doubled class outranks it, so prose always reads the design-system ink tokens. */
+.lt-prose, .lt-prose.prose { --tw-prose-body: var(--lt-ink-2); --tw-prose-headings: var(--lt-ink); --tw-prose-links: var(--lt-accent); --tw-prose-bold: var(--lt-ink); --tw-prose-bullets: var(--lt-ink-3); --tw-prose-hr: var(--lt-rule); --tw-prose-quotes: var(--lt-ink); --tw-prose-counters: var(--lt-ink-3); --tw-prose-code: var(--lt-ink); --tw-prose-th-borders: var(--lt-rule-strong); --tw-prose-td-borders: var(--lt-rule); max-width: 46rem; }
 .lt-prose h1, .lt-prose h2, .lt-prose h3 { font-family: var(--lt-font-display); letter-spacing: var(--dot-text-h2-ls); }
 .lt-start > [role="listitem"] { display: grid; }
 

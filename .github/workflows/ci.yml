@@ -182,6 +182,56 @@ jobs:
       - name: Signed-in smoke
         run: tests/Support/signed-in-smoke.sh
 
+  # ==== EA-5 A-01: accessibility in CI (axe-core over every page state, token contrast in both themes) ====
+  a11y:
+    name: accessibility (axe, contrast)
+    needs: js
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl, gd, fileinfo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Find the Composer cache folder
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.4-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-8.4-composer-
+
+      - name: Install dependencies
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vite-build
+          path: public/build
+
+      - name: Accessibility sweep
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: tests/Support/a11y-ci.sh
+
   # ==== R-45 perf: PostgreSQL parity (production runs PostgreSQL, the tests job above runs SQLite) ====
   pgsql-tests:
     name: PHP suite on PostgreSQL

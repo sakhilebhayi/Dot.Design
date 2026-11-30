@@ -15,7 +15,12 @@ export async function editorReady(c) {
 export async function openEditor({ c, base }, id, { mode = 'simple' } = {}) {
     await c.goto(`${base}/design/projects/${id}`, { settle: 100 });
     await editorReady(c);
-    if (mode === 'pro') await uiClick(c, 'Pro mode');
+    if (mode === 'pro') {
+        await uiClick(c, 'Pro mode');
+        // EA-5: since the shared header, "Pro mode" can be reached through the More menu; close whatever menu that left
+        // open, or it covers the panels the sweep is about to check.
+        await c.eval(`document.querySelectorAll('[aria-expanded="true"]').forEach((b) => b.click())`);
+    }
     await c.sleep(300);
 }
 
