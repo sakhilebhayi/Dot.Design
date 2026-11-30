@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Dot.Design backup: the PostgreSQL database and the private design assets, with retention.
+# Dot.Design backup: the database (SQLite, as in production, or PostgreSQL) and the private design assets, with retention.
 #
 #   scripts/ops/backup.sh [--db-only] [--dir DIR] [--keep N]
 #
 # Writes to $BACKUP_DIR (default ~/dot-design-backups, mode 700):
-#   db-<UTC>.dump          pg_dump custom format (restore with pg_restore), checked with pg_restore --list
+#   db-<UTC>.sqlite        SQLite (production): a consistent copy by VACUUM INTO (safe while the site writes, WAL
+#                          included), checked with PRAGMA integrity_check. Restore: php artisan down; cp it over the
+#                          DB_DATABASE file; rm -f <file>-wal <file>-shm; php artisan up
+#   db-<UTC>.dump          PostgreSQL: pg_dump custom format (restore with pg_restore), checked with pg_restore --list
 #   assets-<UTC>.tar.gz    storage/app/private/design-assets: every uploaded picture AND every project thumbnail
 #                          (both live on the private design_assets disk), checked with tar -t
 #   *.sha256               a checksum beside each file
@@ -44,9 +47,14 @@ size() { du -h "$1" | cut -f1; }
 [ -f "$APP/.env" ] || fail "$APP/.env not found"
 envval() { { grep -E "^$1=" "$APP/.env" || true; } | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
 
-[ "$(envval DB_CONNECTION)" = "pgsql" ] || fail "DB_CONNECTION is '$(envval DB_CONNECTION)'; this script backs up PostgreSQL only"
-command -v pg_dump >/dev/null 2>&1 || fail "pg_dump is not installed for this account"
-command -v pg_restore >/dev/null 2>&1 || fail "pg_restore is not installed for this account (needed to verify the dump)"
+DBC="$(envval DB_CONNECTION)"
+case "$DBC" in
+  sqlite) command -v php >/dev/null 2>&1 || fail "php is not on the PATH (needed to copy the SQLite database)" ;;
+  pgsql)
+    command -v pg_dump >/dev/null 2>&1 || fail "pg_dump is not installed for this account"
+    command -v pg_restore >/dev/null 2>&1 || fail "pg_restore is not installed for this account (needed to verify the dump)" ;;
+  *) fail "DB_CONNECTION is '$DBC'; this script backs up sqlite or pgsql" ;;
+esac
 
 umask 077
 mkdir -p "$DEST"
@@ -68,15 +76,35 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 SUMMARY=""
 
 # ---- database
-DB_FILE="$DEST/db-$STAMP.dump"
-PARTIALS+=("$DB_FILE.partial")
-PGPASSWORD="$(envval DB_PASSWORD)" pg_dump --format=custom --no-owner --file="$DB_FILE.partial" \
-  --host="$(envval DB_HOST)" --port="$(envval DB_PORT)" --username="$(envval DB_USERNAME)" "$(envval DB_DATABASE)" \
-  || fail "pg_dump failed"
-pg_restore --list "$DB_FILE.partial" > /dev/null || fail "the dump was written but pg_restore cannot read it"
-[ -s "$DB_FILE.partial" ] || fail "the dump is empty"
-mv "$DB_FILE.partial" "$DB_FILE"
-( cd "$DEST" && sha "db-$STAMP.dump" > "db-$STAMP.dump.sha256" )
+if [ "$DBC" = "sqlite" ]; then
+  SRC="$(envval DB_DATABASE)"
+  [ -n "$SRC" ] || SRC="database/database.sqlite"
+  case "$SRC" in /*) ;; *) SRC="$APP/$SRC" ;; esac
+  DB_FILE="$DEST/db-$STAMP.sqlite"
+  PARTIALS+=("$DB_FILE.partial")
+  DB_SRC="$SRC" DB_OUT="$DB_FILE.partial" php -r '
+    $src = getenv("DB_SRC"); $out = getenv("DB_OUT");
+    if (! is_file($src)) { fwrite(STDERR, "no database file at the DB_DATABASE path\n"); exit(1); }
+    $db = new PDO("sqlite:".$src, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 30]);
+    $db->exec("PRAGMA busy_timeout = 30000");
+    $db->exec("VACUUM INTO ".$db->quote($out));
+    $check = (string) (new PDO("sqlite:".$out))->query("PRAGMA integrity_check")->fetchColumn();
+    if ($check !== "ok") { fwrite(STDERR, "integrity_check: ".$check."\n"); exit(1); }
+  ' || fail "the SQLite copy failed or did not pass integrity_check"
+  [ -s "$DB_FILE.partial" ] || fail "the SQLite copy is empty"
+  mv "$DB_FILE.partial" "$DB_FILE"
+  ( cd "$DEST" && sha "db-$STAMP.sqlite" > "db-$STAMP.sqlite.sha256" )
+else
+  DB_FILE="$DEST/db-$STAMP.dump"
+  PARTIALS+=("$DB_FILE.partial")
+  PGPASSWORD="$(envval DB_PASSWORD)" pg_dump --format=custom --no-owner --file="$DB_FILE.partial" \
+    --host="$(envval DB_HOST)" --port="$(envval DB_PORT)" --username="$(envval DB_USERNAME)" "$(envval DB_DATABASE)" \
+    || fail "pg_dump failed"
+  pg_restore --list "$DB_FILE.partial" > /dev/null || fail "the dump was written but pg_restore cannot read it"
+  [ -s "$DB_FILE.partial" ] || fail "the dump is empty"
+  mv "$DB_FILE.partial" "$DB_FILE"
+  ( cd "$DEST" && sha "db-$STAMP.dump" > "db-$STAMP.dump.sha256" )
+fi
 SUMMARY="$(basename "$DB_FILE") ($(size "$DB_FILE"))"
 
 # ---- private design assets (uploads + thumbnails)
@@ -108,6 +136,7 @@ prune() {
   done < <(ls -1t "$DEST"/$pattern 2>/dev/null || true)
 }
 prune 'db-*.dump'
+prune 'db-*.sqlite'
 prune 'assets-*.tar.gz'
 
 # ---- optional off-account copy (nothing is deleted over there)

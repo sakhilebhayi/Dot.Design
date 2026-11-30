@@ -16,8 +16,8 @@ Target: `https://design.infodot.co.za`, on the shared cPanel host that also runs
 1. **Check the inputs** (nothing runs, nothing is spent, if a secret is missing).
 2. **CI gate**: the three CI jobs above.
 3. **Build** on the runner: `npm ci`, `npm run build`, the manifest check (`scripts/ops/check-vite-manifest.mjs`: every `@vite` entry in every Blade view is in the build, every file exists, and no view that uses `@vite` names a `resources/` path that is not a real entry, comments included). The build is uploaded to `public/build.incoming` on the host.
-4. **On the host, before maintenance mode** (a failure here leaves the live site on the previous release): rollback copy of the files (`~/dot-design-<mode>-<time>.tgz`, newest three kept), **`pg_dump` of the database** (`~/dot-design-db-<mode>-<time>.dump`, custom format, newest three kept), the app-folder guard.
-5. **Maintenance mode starts.** Code to `origin/main`, `composer install --no-dev`, `APP_DEBUG=false` and `APP_ENV=production` forced, the new `public/build` swapped in, the docroot's copies kept in step (below), the private storage folders created.
+4. **On the host, before maintenance mode** (a failure here leaves the live site on the previous release): rollback copy of the files (`~/dot-design-<mode>-<time>.tgz`, newest three kept), on PostgreSQL a **`pg_dump`** (`~/dot-design-db-<mode>-<time>.dump`, newest three kept), the app-folder guard. The run must have been started **from `main`** (refused otherwise), and if `main` has moved since the run started the deploy stops here: the host only ever gets the exact commit the CI gate tested and the runner built (EA-2 O-01).
+5. **Maintenance mode starts.** On SQLite, the **database restore point**: a consistent `VACUUM INTO` copy (`~/dot-design-db-<mode>-<time>.sqlite`, newest five kept) that must pass `PRAGMA integrity_check`; if it cannot be taken, the site is brought straight back up on the previous release and the run stops (EA-2 O-02). Code to the tested commit, `composer install --no-dev`, `APP_DEBUG=false` and `APP_ENV=production` forced, the new `public/build` swapped in, the docroot's copies kept in step (below), the private storage folders created.
 6. **Database and data**: `migrate --force`, then `design:seed-templates --check` (a refused template **fails the deploy**, before anything is written), then `design:seed-templates` (idempotent upsert by slug; a slug that belongs to a template someone saved is skipped with a warning).
 7. **Caches** (`config`, `route`, `view`, `event`; targeted clears, never `optimize:clear`), `schedule:list`, then **`design:preflight`**: a `FAIL` line stops the release and **leaves the site in maintenance mode on purpose** with the reason in the log; `WARN`, `INFO` and `OFF` lines never do.
 8. `artisan up`.
@@ -37,7 +37,7 @@ Do these in order. The pipeline updates a live install; it does not create the h
 - [ ] **cPanel subdomain** `design.infodot.co.za` with its document root and an issued TLS certificate (AutoSSL), so `https://design.infodot.co.za` answers.
 - [ ] **Layout like the other Dot apps**: the Laravel app in a folder under the document root, with the web server serving its `public/` the way the other apps' folders do. The pipeline finds the app as the one `artisan` within two levels of `~/design.infodot.co.za` (set the secret `DEPLOY_PATH` to skip the search).
 - [ ] **PHP 8.3 or newer** for the subdomain (`composer.json` requires `^8.3`; CI runs 8.4; the development machine runs 8.5). The `php` found by a non-interactive SSH session must be that version.
-- [ ] **PHP extensions** (cPanel, Select PHP Version): `mbstring`, `intl`, `bcmath`, `curl`, `fileinfo`, `openssl`, `ctype`, `json`, `pdo`, `pdo_pgsql` (the production database) and **`gd` built with JPEG, PNG and WebP** (uploads are re-encoded through it; without WebP support they would be stored unmodified, with their metadata). `Zend OPcache` is strongly advised. Not needed: `zip`, `exif`, `imagick`, `redis`. `design:preflight` checks every one of these.
+- [ ] **PHP extensions** (cPanel, Select PHP Version): `mbstring`, `intl`, `bcmath`, `curl`, `fileinfo`, `openssl`, `ctype`, `json`, `pdo`, `pdo_sqlite` (the production database; `pdo_pgsql` only if you move to PostgreSQL) and **`gd` built with JPEG, PNG and WebP** (uploads are re-encoded through it; without WebP support they would be stored unmodified, with their metadata). `Zend OPcache` is strongly advised. Not needed: `zip`, `exif`, `imagick`, `redis`. `design:preflight` checks every one of these.
 - [ ] **PHP limits** (cPanel, MultiPHP INI Editor, for this domain). The editor autosaves documents up to about 1 MB, uploads are up to 8 MB, and the image sanitiser holds a decoded picture in memory at four bytes per pixel:
 
   | Setting | Set | Why |
@@ -49,7 +49,7 @@ Do these in order. The pipeline updates a live install; it does not create the h
   | `max_execution_time` | `60` | Exports are made in the browser, but AI calls and Dot.Files uploads wait on the network. |
 
   `design:preflight` reads the limits of the PHP **binary that runs it (the CLI)**, which on cPanel can differ from the web server's. The deploy smoke check therefore also proves `post_max_size` through the real web stack (a 9 MB `POST` must not be refused with 413). `upload_max_filesize` cannot be proved without a signed-in upload: after the first release, upload an 8 MB picture once.
-- [ ] On the host: `git`, `composer`, `rsync`, `tar`, `flock`, `crontab`, and **`pg_dump`** (the PostgreSQL client tools; the pre-release database dump needs them; if the account has none, take your own dump and run with `skip_db_dump=skip`). There is **no Node** on the host, by design.
+- [ ] On the host: `git`, `composer`, `rsync`, `tar`, `flock`, `crontab`, and, only on PostgreSQL, **`pg_dump`** (if the account has none, take your own dump and run with `skip_db_dump=skip`). The SQLite restore point needs only `php`. There is **no Node** on the host, by design.
 - [ ] **A deploy SSH key pair**: the public half authorised for the cPanel account, the private half stored as `DEPLOY_SSH_KEY`. `DEPLOY_KNOWN_HOSTS` is the host's `ssh-keyscan` line; confirm its fingerprint with the host provider.
 
 ### The docroot and the static folders
@@ -88,7 +88,7 @@ If `public/.htaccess` already carries rules like these (the performance work may
 
 ### Database
 
-- [ ] A **PostgreSQL** database and role created in cPanel. Replace `.env.example`'s `DB_DATABASE=infodot` / `DB_USERNAME=postgres` with the real names. Each release writes its own `pg_dump` (step 4 above); for the very first migration on an existing database also take one by hand.
+- [ ] The database: production is **SQLite** (`DB_CONNECTION=sqlite`, `DB_DATABASE` an absolute path to a file in the app folder, outside the web root). Each release takes its own restore point (step 5). PostgreSQL also works (a cPanel database and role, `DB_CONNECTION=pgsql` and the `DB_*` values); then each release takes a `pg_dump` (step 4).
 - [ ] The R-45 migrations are additive and were run on a PostgreSQL copy with thousands of rows (`docs/DATABASE.md`, "Backfills and safety"). They add 17 tables and nullable columns, backfill `team_id` from each owner's personal team, and run in a fraction of a second. Never roll them back on the live database; restore the pre-release dump instead.
 
 ### The host `.env`
@@ -99,7 +99,7 @@ The pipeline requires `<app>/.env` to exist and never overwrites it. Create it f
 |---|---|---|
 | `APP_KEY` | `base64:` plus 32 random bytes, once (`php -r 'echo "base64:".base64_encode(random_bytes(32)), PHP_EOL;'`) | Generate it **before** the first run (no `vendor/` exists yet to run `key:generate`). Never change it afterwards: it signs everyone out and breaks anything encrypted. Keep a copy off the host. |
 | `APP_URL` | `https://design.infodot.co.za` | Links in emails and share links. |
-| `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | the cPanel database | The deploy's `pg_dump` and `scripts/ops/backup.sh` read these. |
+| `DB_CONNECTION=sqlite`, `DB_DATABASE` (absolute path) | the database file | The deploy's restore point and `scripts/ops/backup.sh` read these. For PostgreSQL: `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. The SQLite tuning (`DB_BUSY_TIMEOUT`, `DB_JOURNAL_MODE`, `DB_SYNCHRONOUS`, `DB_TRANSACTION_MODE`) has safe defaults; `design:preflight` fails in production if WAL, the busy timeout or IMMEDIATE transactions are missing. |
 | `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | `database` | Their tables come from the migrations. |
 | `SESSION_SECURE_COOKIE` | `true` | The session cookie must not travel over http (preflight warns otherwise). |
 | `LOG_LEVEL` | `warning` | |
@@ -156,7 +156,7 @@ An integration flag set to `true` with its URL or secret missing is a `design:pr
 4. Watch the log for `== Rollback copy`, `== Database restore point`, `== Pending migrations`, `Templates: ... created, ... updated`, the `design:preflight` summary (`Preflight OK: ...`), `== Deployed: <sha>`, `== crontab: 2 line(s) ... installed, M other line(s) preserved` (M must never shrink between runs) and `== Smoke check passed.`
 5. Open the site, sign in, open a design, change something, see "Saved".
 
-Optional input `skip_db_dump=skip` deploys without the pre-release dump; use it only when the host has no `pg_dump` and you took your own.
+Optional input `skip_db_dump=skip` (PostgreSQL only) deploys without the pre-release dump; use it only when the host has no `pg_dump` and you took your own. Always start the run from `main`.
 
 ## Cron and queue lines
 

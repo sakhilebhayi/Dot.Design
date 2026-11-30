@@ -339,8 +339,8 @@ class DesignPreflight extends Command
             return;
         }
 
-        if ($production && $driver !== 'pgsql') {
-            $this->add(self::WARN, 'Database', 'Driver', "{$driver}: production runs on PostgreSQL.");
+        if ($driver === 'sqlite') {
+            $this->sqliteSettings($production);
         }
 
         try {
@@ -726,6 +726,40 @@ class DesignPreflight extends Command
     // ------------------------------------------------------------------ output
 
     /** @param  list<array{status: string, area: string, check: string, detail: string}>  $rows */
+    /**
+     * Production runs on SQLite (EA-2 P-01): concurrent writers need a busy timeout, WAL and IMMEDIATE transactions, or
+     * saves fail with "database is locked". In production a missing setting is a failure, elsewhere a warning.
+     */
+    private function sqliteSettings(bool $production): void
+    {
+        $pdo = DB::connection()->getPdo();
+        $journal = strtolower((string) $pdo->query('PRAGMA journal_mode')->fetchColumn());
+        $timeout = (int) $pdo->query('PRAGMA busy_timeout')->fetchColumn();
+        $mode = strtoupper((string) config('database.connections.sqlite.transaction_mode'));
+        $memory = (string) config('database.connections.sqlite.database') === ':memory:';
+        $problems = [];
+
+        if (! $memory && $journal !== 'wal') {
+            $problems[] = "journal_mode is {$journal}, not wal";
+        }
+
+        if ($timeout < 1000) {
+            $problems[] = "busy_timeout is {$timeout} ms (at least 1000)";
+        }
+
+        if ($mode !== 'IMMEDIATE') {
+            $problems[] = "transaction_mode is {$mode}, not IMMEDIATE";
+        }
+
+        if ($problems === []) {
+            $this->add(self::PASS, 'Database', 'SQLite settings', 'journal '.($memory ? 'memory (test database)' : 'wal').", busy timeout {$timeout} ms, IMMEDIATE transactions.");
+
+            return;
+        }
+
+        $this->add($production ? self::FAIL : self::WARN, 'Database', 'SQLite settings', implode('; ', $problems).'. Concurrent saves can fail with "database is locked" (config/database.php, DB_* in .env).');
+    }
+
     private function addAll(array $rows): void
     {
         foreach ($rows as $row) {

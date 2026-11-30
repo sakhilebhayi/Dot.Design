@@ -38,10 +38,20 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Production runs on this SQLite file (EA-2 P-01). Web requests, the queue worker and the scheduler write to it
+            // at the same time, and sessions, cache and the queue live in it too, so:
+            //  - busy_timeout: a writer waits up to 5 s for the lock (PDO's own default, 60 s, would hold a web worker for a
+            //    minute before "database is locked");
+            //  - WAL: readers never block the writer and the writer never blocks readers (needs a local disk, which the
+            //    cPanel home directory is);
+            //  - synchronous NORMAL: the safe pairing with WAL (a power cut can lose the last commit, never corrupt);
+            //  - IMMEDIATE transactions: a transaction takes the write lock when it starts, so a read-then-write (the page
+            //    save checks the revision, then writes) waits its turn instead of failing when it tries to upgrade, which
+            //    busy_timeout cannot help with. lockForUpdate() is a no-op on SQLite; this is what serialises saves.
+            'busy_timeout' => (int) env('DB_BUSY_TIMEOUT', 5000),
+            'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
+            'synchronous' => env('DB_SYNCHRONOUS', 'normal'),
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [
