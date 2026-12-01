@@ -54,8 +54,6 @@ class UsageGuard
 
     /**
      * Record a call that failed after a request was made (so it counts), or return quietly for a refused one.
-     *
-     * @param  array<string, mixed>  $payload
      */
     public function recordFailure(User $user, ?int $teamId, ?int $projectId, string $mode, ?string $prompt, AssistantFailed $failure): void
     {

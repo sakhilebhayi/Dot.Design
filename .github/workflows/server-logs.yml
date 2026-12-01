@@ -6,6 +6,10 @@ name: Server Logs
 on:
   workflow_dispatch:
 
+# EA-6 O-06: read-only token.
+permissions:
+  contents: read
+
 jobs:
   logs:
     name: Tail latest Laravel log

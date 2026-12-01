@@ -295,6 +295,7 @@ class TemplateChecker
             'image' => $this->checkImage($el, $path),
             'icon' => $this->checkIcon($el, $path),
             'group' => $this->checkGroup($el, $path, $depth),
+            default => null, // an unknown type is reported by the type check above
         };
     }
 

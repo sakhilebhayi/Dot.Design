@@ -29,7 +29,7 @@ abstract class StudioController extends Controller
         return $child;
     }
 
-    /** @param array<string, mixed> $body */
+    /** @param array<string, mixed> $errors */
     protected function invalid(string $message, array $errors = [], int $status = 422): JsonResponse
     {
         return response()->json(['status' => $status === 413 ? 'too_large' : 'invalid', 'message' => $message, 'errors' => (object) $errors], $status);

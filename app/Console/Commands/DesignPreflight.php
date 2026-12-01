@@ -621,7 +621,7 @@ class DesignPreflight extends Command
             $scheduled[] = (string) ($event->command ?? '');
         }
 
-        $expected = ['design:prune-ai-proposals', 'design:publish-metrics', 'design-system:scan-token-drift'];
+        $expected = ['design:prune-ai-proposals', 'design:prune-expired', 'design:publish-metrics', 'design-system:scan-token-drift'];
         $missing = array_values(array_filter($expected, fn (string $c) => ! collect($scheduled)->contains(fn (string $s) => str_contains($s, $c))));
         $this->add($missing === [] ? self::PASS : self::FAIL, 'Schedule', 'Registered tasks', $missing === [] ? implode(', ', $expected) : 'Not scheduled: '.implode(', ', $missing));
 

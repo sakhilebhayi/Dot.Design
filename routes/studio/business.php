@@ -2,18 +2,18 @@
 
 // R-45 business routes. Loaded from routes/web.php (inside the auth group). Define routes only; no limiters, aliases, gates or bindings here (route:cache).
 
+use App\Http\Controllers\Studio\AssetStudioController;
 use App\Http\Controllers\Studio\BrandKitController;
 use App\Http\Controllers\Studio\BrandPaletteController;
 use App\Http\Controllers\Studio\BrandProjectController;
+use App\Http\Controllers\Studio\BrandStudioController;
 use App\Http\Controllers\Studio\BriefController;
 use App\Http\Controllers\Studio\FormatsController;
-use App\Http\Controllers\Studio\AssetStudioController;
-use App\Http\Controllers\Studio\BrandStudioController;
 use App\Http\Controllers\Studio\SettingsPageController;
-use App\Http\Middleware\JsonApi;
 use App\Http\Controllers\Studio\StartController;
 use App\Http\Controllers\Studio\TemplateBrowserController;
 use App\Http\Controllers\Studio\TemplateController;
+use App\Http\Middleware\JsonApi;
 use App\Http\Middleware\Studio\AcceptsJson;
 use Illuminate\Support\Facades\Route;
 

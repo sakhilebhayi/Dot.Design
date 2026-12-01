@@ -583,6 +583,7 @@ class DocumentSanitiserTest extends TestCase
         $this->assertCount(300, $page->elements);
         $this->assertLessThan(1.5, $elapsed);
     }
+
     public function test_a_picture_keeps_its_alternative_text_cleaned_and_capped(): void
     {
         $image = ['id' => 'i1', 'type' => 'image', 'x' => 0, 'y' => 0, 'width' => 100, 'height' => 100];

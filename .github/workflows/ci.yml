@@ -9,6 +9,9 @@ name: CI
 #   signed-in-smoke    boots the app like the live host (APP_ENV=production, cached routes/config/views, the BUILT assets),
 #                      signs a seeded user in over HTTP and requests every key page and JSON endpoint plus the fonts and
 #                      built assets (tests/Support/signed-in-smoke.sh).
+#   quality            EA-6: Pint (whole repo), PHPStan level 5 against its baseline (no new errors), composer validate,
+#                      composer audit and npm audit (production dependencies, high or worse).
+#   a11y               EA-5: axe over every page state and the editor, and the token contrast check.
 #
 # (A PostgreSQL job, owned by the performance work, may be added beside these; do not fold it into them.)
 on:
@@ -22,7 +25,48 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# EA-6 O-06: the workflow token only reads the repository (the artifact actions need nothing more).
+permissions:
+  contents: read
+
 jobs:
+  quality:
+    name: quality (Pint, PHPStan, audits)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl, gd, fileinfo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Pint (whole repository, not only changed files)
+        run: vendor/bin/pint --test
+
+      - name: PHPStan level 5 (no error beyond phpstan-baseline.neon)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: composer audit
+        run: composer audit --locked
+
+      - name: npm audit (production dependencies, high or worse)
+        run: npm audit --omit=dev --audit-level=high
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15

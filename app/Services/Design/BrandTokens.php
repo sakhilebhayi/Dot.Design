@@ -54,6 +54,7 @@ final class BrandTokens
             'stroke_color' => $element['stroke']['color'] ?? null,
             'shadow_color' => $element['shadow']['color'] ?? null,
             'font' => $element['font'] ?? 'inter',
+            default => null, // applies() refuses every other prop; an unknown one reads as "no value", never an error
         };
 
         return is_string($value) ? $value : null;
@@ -91,6 +92,7 @@ final class BrandTokens
             'stroke_color' => $element['stroke']['color'] = $value,
             'shadow_color' => $element['shadow']['color'] = $value,
             'font' => $element['font'] = $value,
+            default => null, // applies() refuses every other prop; nothing is written for an unknown one
         };
 
         return $element;

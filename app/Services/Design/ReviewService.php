@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Support\Design\DesignAccess;
 use App\Support\Design\DesignCapability;
 use App\Support\Design\ReviewStatus;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
