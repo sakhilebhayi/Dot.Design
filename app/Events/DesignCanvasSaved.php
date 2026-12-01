@@ -7,7 +7,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Dispatched from DesignCanvasController::update() whenever a canvas's
+ * Dispatched from PageStore whenever a page's
  * elements are persisted.
  */
 class DesignCanvasSaved

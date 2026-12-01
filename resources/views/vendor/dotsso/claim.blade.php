@@ -7,6 +7,11 @@
             <p class="lt-small">An account here already uses <strong>{{ $maskedEmail }}</strong>. We sent a {{ $codeLength }}-digit code to that address. Enter it to connect the two. Your designs, brand kits and teams stay exactly as they are.</p>
         </div>
 
+        @unless (\App\Support\MailDelivery::works())
+            {{-- EA-8 (review R3-03): say so plainly when this server cannot send the code. --}}
+            <x-ds.status-line kind="warn">{{ __('Email is not set up on this server yet, so the code cannot reach you. Write to privacy@infodot.co.za and we will connect your account by hand.') }}</x-ds.status-line>
+        @endunless
+
         @if (session('dotsso_status'))
             <div class="lt-alert lt-alert--ok" role="status"><x-ds.icon name="circle-check" /><div>{{ session('dotsso_status') }}</div></div>
         @endif

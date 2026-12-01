@@ -22,7 +22,8 @@
       data-token-ok="1"
       data-comment-url="{{ route('studio.share.comment', ['token' => $token]) }}"
       data-can-comment="{{ $canComment ? '1' : '0' }}"
-      data-fonts="{{ json_encode($fonts, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) }}">
+      data-fonts="{{ json_encode($fonts, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) }}"
+      data-icons="{{ json_encode((object) ($icons ?? []), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) }}">
     <a class="sv-skip" href="#sv-main">Skip to the design</a>
 
     <header class="sv-bar">

@@ -73,6 +73,7 @@ export function scenarios({ fx, readError }) {
         P('assets', '/design/assets'),
         P('review-inbox', '/design/review'),
         P('activity', '/design/activity/log'),
+        P('notifications', '/design/notifications'),
         P('settings', '/design/studio-settings'),
         P('integrations', '/design/integrations'),
         G('share-viewer', fx.share?.url ? new URL(fx.share.url).pathname : '/s/none'),

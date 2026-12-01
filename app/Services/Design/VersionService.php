@@ -24,6 +24,7 @@ class VersionService
     public function __construct(
         private readonly ActivityLog $activity,
         private readonly PageOrder $order,
+        private readonly ProjectAssets $assets,
     ) {}
 
     /**
@@ -141,6 +142,8 @@ class VersionService
             $orderedIds = [];
 
             foreach ((array) $version->pages as $snapshotPage) {
+                // EA-8 (review R2-03): a picture deleted since this version was taken comes back as an empty slot.
+                $snapshotPage = $this->assets->withoutMissingAssets((array) $snapshotPage);
                 $values = $this->storageValues($snapshotPage);
                 $page = $existing->get((int) ($snapshotPage['id'] ?? 0));
 

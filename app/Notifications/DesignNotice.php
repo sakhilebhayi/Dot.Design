@@ -41,6 +41,7 @@ class DesignNotice extends Notification implements ShouldQueue
         public readonly string $actorName,
         public readonly string $path,
         public readonly ?string $decision = null,
+        public readonly ?int $actorId = null,
     ) {
         $this->afterCommit();
     }
@@ -86,7 +87,17 @@ class DesignNotice extends Notification implements ShouldQueue
             'project_id' => $this->projectId,
             'text' => $this->headline(),
             'path' => $this->path,
+            // EA-8 (review R1-04): who acted, so their account deletion can remove what names them.
+            'actor_id' => $this->actorId,
         ];
+    }
+
+    /** Text that renders as itself in a Markdown mail: every Markdown and HTML control character is escaped. */
+    public static function markdownSafe(string $text): string
+    {
+        $text = str_replace(['<', '>'], ['&lt;', '&gt;'], $text);
+
+        return (string) preg_replace('/([\\\\`*_{}\[\]()#+\-.!|~])/', '\\\\$1', $text);
     }
 
     public function toMail(User $notifiable): MailMessage
@@ -96,10 +107,12 @@ class DesignNotice extends Notification implements ShouldQueue
             default => 'Open the design',
         };
 
+        // EA-8 (review R1-05): design and people names are typed by members; the mail body is Markdown, so escape them
+        // or a name like "[Verify](https://...)" becomes a link sent from our address.
         return (new MailMessage)
             ->subject($this->headline())
-            ->greeting('Hello '.$notifiable->name.',')
-            ->line($this->headline().'.')
+            ->greeting('Hello '.self::markdownSafe((string) $notifiable->name).',')
+            ->line(self::markdownSafe($this->headline()).'.')
             ->action($action, url($this->path))
             ->line('You get these emails because you are a member of this workspace. You can turn them off in Dot.Design, Studio settings.');
     }

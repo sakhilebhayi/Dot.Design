@@ -212,5 +212,11 @@ class AccountErasure
         DB::table('password_reset_tokens')->where('email', $user->email)->delete();
         DB::table('ai_generation_logs')->where('user_id', $user->id)->delete();
         DB::table('design_ai_proposals')->where('user_id', $user->id)->delete();
+
+        // EA-8 (review R1-04): their own notifications, and other people's that name them as the one who acted.
+        DB::table('notifications')->where('notifiable_type', User::class)->where('notifiable_id', $user->id)->delete();
+        DB::table('notifications')->where('data', 'like', '%"actor_id":'.(int) $user->id.'%')->get(['id', 'data'])
+            ->filter(fn ($row) => (int) (json_decode((string) $row->data, true)['actor_id'] ?? 0) === (int) $user->id)
+            ->each(fn ($row) => DB::table('notifications')->where('id', $row->id)->delete());
     }
 }

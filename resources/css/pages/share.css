@@ -117,3 +117,7 @@
 }
 @media (pointer: coarse) { .sv-tool, .sv-theme { min-height: 2.75rem; } .sv-pin { width: 2rem; height: 2rem; margin-top: -2rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* EA-8 (review R3-02): the people a design is shared with see it as it will print, never the editor's "Add a picture"
+   hint for a picture spot nobody filled (the editor hides it the same way when read-only, studio.css). */
+.sv-stage [data-placeholder], .sv-stage [data-placeholder] ~ text, .sv-stage [data-placeholder-glyph] { display: none; }

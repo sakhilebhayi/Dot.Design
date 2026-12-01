@@ -83,6 +83,8 @@ class DesignAssetController extends Controller
 
         // An image element points at the asset by id; deleting it would leave
         // the canvas with a hole (and the next autosave failing validation).
+        // EA-8 (review R2-02): scan with no lock held, then a short re-check and the delete in one transaction.
+        $since = now()->subSecond();
         ['visible' => $placements, 'hidden' => $hidden] = $asset->placementsIncludingHidden();
 
         if ($placements !== [] || $hidden > 0) {
@@ -103,7 +105,11 @@ class DesignAssetController extends Controller
 
         // Delete the row first, then the file: the shared-file check ignores
         // this row, and a failed file delete must not resurrect the record.
-        $asset->delete();
+        if (! $asset->deleteUnlessPlacedSince($since)) {
+            $message = "\"{$asset->name}\" was placed on a design a moment ago. Remove it from the canvas first.";
+
+            return $request->expectsJson() ? response()->json(['message' => $message], 409) : back()->with('error', $message);
+        }
 
         try {
             $asset->deleteStoredFile();

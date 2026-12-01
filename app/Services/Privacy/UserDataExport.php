@@ -62,6 +62,9 @@ class UserDataExport
             'brand_kits_created' => BrandKit::withoutGlobalScopes()->where('user_id', $user->id)->get(['id', 'team_id', 'name', 'colors', 'fonts', 'tagline', 'website', 'contacts', 'voice', 'guidelines', 'created_at'])->all(),
             'templates_created' => DesignTemplate::withoutGlobalScopes()->where('user_id', $user->id)->get(['id', 'name', 'description', 'source', 'created_at'])->all(),
             'picture_folders' => DB::table('design_asset_folders')->where('user_id', $user->id)->pluck('name')->all(),
+            // EA-8 (review R1-04): what the bell and the notifications page hold for them.
+            'notifications' => DB::table('notifications')->where('notifiable_type', User::class)->where('notifiable_id', $user->id)->orderBy('created_at')
+                ->get(['data', 'read_at', 'created_at'])->map(fn ($n) => ['text' => json_decode((string) $n->data, true)['text'] ?? null, 'read_at' => $n->read_at, 'created_at' => $n->created_at])->all(),
         ];
     }
 

@@ -44,8 +44,11 @@ class ProjectAssets
         $remaining = array_diff($ids, $usable);
 
         if ($remaining !== []) {
-            $placed = $this->referencedIds($project);
-            $usable = array_merge($usable, array_values(array_intersect($remaining, $placed)));
+            // Already on a page of this project (a teammate's picture, say) is fine, but only while the picture still
+            // exists: a restored version must not bring back a reference to a deleted one (EA-8, review R2-03).
+            $placed = array_values(array_intersect($remaining, $this->referencedIds($project)));
+            $existing = $placed === [] ? [] : DesignAsset::withoutGlobalScopes()->whereIn('id', $placed)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $usable = array_merge($usable, $existing);
         }
 
         return array_values(array_unique($usable));
@@ -72,6 +75,76 @@ class ProjectAssets
             });
 
         return array_keys($ids);
+    }
+
+    /**
+     * Asset ids placed by one page's elements and background.
+     *
+     * @param  array<int, mixed>  $elements
+     * @return list<int>
+     */
+    public function idsOn(array $elements, mixed $background = null): array
+    {
+        $ids = [];
+        $this->collect($elements, $ids);
+
+        if (is_array($background) && ($background['asset_id'] ?? null) !== null && is_numeric($background['asset_id'])) {
+            $ids[(int) $background['asset_id']] = true;
+        }
+
+        return array_keys($ids);
+    }
+
+    /**
+     * EA-8 (review R2-03): a page from an old version, with every reference to a picture that no longer exists turned
+     * into an empty picture slot (and a picture background into plain white), so nothing points at a missing row.
+     *
+     * @param  array<string, mixed>  $page
+     * @return array<string, mixed>
+     */
+    public function withoutMissingAssets(array $page): array
+    {
+        $ids = $this->idsOn((array) ($page['elements'] ?? []), $page['background'] ?? null);
+
+        if ($ids === []) {
+            return $page;
+        }
+
+        $existing = array_flip(DesignAsset::withoutGlobalScopes()->whereIn('id', $ids)->pluck('id')->map(fn ($id) => (int) $id)->all());
+
+        if (count($existing) === count($ids)) {
+            return $page;
+        }
+
+        $page['elements'] = $this->clearMissing((array) ($page['elements'] ?? []), $existing);
+
+        if (is_array($page['background'] ?? null) && isset($page['background']['asset_id']) && ! isset($existing[(int) $page['background']['asset_id']])) {
+            $page['background'] = ['type' => 'solid', 'color' => '#ffffff', 'gradient' => null, 'asset_id' => null, 'fit' => 'cover'];
+        }
+
+        return $page;
+    }
+
+    /** @param array<int, mixed> $elements @param array<int, int> $existing @return array<int, mixed> */
+    private function clearMissing(array $elements, array $existing): array
+    {
+        foreach ($elements as $i => $element) {
+            if (! is_array($element)) {
+                continue;
+            }
+
+            if (($element['type'] ?? null) === 'image' && isset($element['asset_id']) && ! isset($existing[(int) $element['asset_id']])) {
+                $element['asset_id'] = null;
+            }
+
+            if (is_array($element['children'] ?? null)) {
+                $element['children'] = $this->clearMissing($element['children'], $existing);
+            }
+
+            $elements[$i] = $element;
+        }
+
+        return $elements;
     }
 
     /** @param array<int, mixed> $elements @param array<int, true> $ids */
