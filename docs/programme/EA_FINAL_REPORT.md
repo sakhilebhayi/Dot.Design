@@ -14,7 +14,7 @@ Brief: `~/Dot/briefs/ENTERPRISE_READINESS_AUDIT.md` (owner, 2026-11-26). Baselin
   outside the code:
   - deploying it;
   - a working mailer;
-  - scheduled backups;
+  - an off-host copy of the backups;
   - the retention-cron decision;
   - a screen-reader pass;
   - real-host measurement.
@@ -49,7 +49,7 @@ Every change was merged on green CI with the owner's go-ahead:
 | Email and notifications | 10% | 3.5 | **5.0** | Sound design (in-app centre, queued mail after commit, membership checks, preference, Notify dedupe); host mailer is `log`, so nothing is delivered; no security emails |
 | Performance and scalability | 10% | 5.5 | **6.5** | SQLite tuning verified (0 lock errors on saves under load); the asset-delete scan holding the lock (fixed in EA-8); usage scans linear (P-03) and named versions unbounded (P-04) |
 | Code quality | 10% | 6.0 | **7.5** | Gates green (Pint, PHPStan with a shrinking baseline, audits), v1 layer gone; large files, duplicate tree walkers, unused events |
-| Infrastructure and operations | 10% | 5.0 | **6.0** | Deploy pinned to the tested SHA, SQLite restore point with integrity check, CI gates, Dependabot, disclosure policy; no scheduled backup, nothing deployed, mailer `log`, no alerting |
+| Infrastructure and operations | 10% | 5.0 | **6.0** | Deploy pinned to the tested SHA, SQLite restore point with integrity check, CI gates, Dependabot, disclosure policy; no off-host backup copy (the reviewer recorded "no scheduled backup"; see section 10), nothing deployed, mailer `log`, no alerting |
 | **Weighted total** | 100% | **6.3** | **6.9** (7.1 on code) | |
 
 **Gate:** no Critical finding was found by any reviewer. The three code Highs from EA-7 are fixed in EA-8. The two
@@ -77,7 +77,7 @@ operational Highs (R1-01, R1-02) are owner items.
 | E-01 | Production mailer is `log` | **Owner**: run `mail-config.yml` copy, then test. The code now says so honestly (EA-8) |
 | E-02 | Product notifications off | **Fixed in code** (EA-3: in-app plus own mail); delivery waits on E-01 |
 | O-01 | Deploy not pinned to the tested commit | **Fixed** (EA-2) |
-| O-02 | No consistent SQLite backup | **Partly**: deploy restore point and `backup.sh` fixed (EA-2); scheduled backups are owner-paused (R1-02) |
+| O-02 | No consistent SQLite backup | **Partly**: deploy restore point and `backup.sh` fixed (EA-2); nightly host backups run at 02:40 (InfoDot `backups.yml`); the gap is an off-host copy (R1-02, corrected in section 10) |
 | P-01 | Untuned SQLite | **Fixed and measured** (EA-2, EA-4) |
 | Q-01 | PHPStan broken | **Fixed** (EA-6): runs, gated, baseline 172 to 169 and only allowed to shrink |
 | U-01 | Legal pages unreadable in dark mode | **Fixed** (EA-5) |
@@ -88,7 +88,7 @@ operational Highs (R1-01, R1-02) are owner items.
 |---|---|
 | Deploy | Production runs `c9459cb`; `main` has #42 to #65. Back up through InfoDot `backups.yml` (mode=run, then mode=verify), then `gh workflow run deploy.yml --repo sakhilebhayi/Dot.Design --ref main -f confirm=deploy`. It runs 4 additive migrations; the first request switches the SQLite file to WAL |
 | Mail | Approve `mail-config.yml` mode=copy (InfoDot's `MAIL_*` onto this host), then mode=test to an address you set in the `MAIL_TEST_TO` secret |
-| Backups | Nightly backups are paused by your 2026-11-27 order. Until it lifts, take a `backups.yml` run before every deploy and on a schedule you choose; set `BACKUP_OFFSITE` for an off-account copy |
+| Backups | Nightly backups already run at 02:40 server time for every app on the host, Dot.Design included. They stay on the same host, so set `BACKUP_OFFSITE` for an off-account copy |
 | Retention | The privacy policy states fixed periods, but `design:prune-expired` and `design:prune-ai-proposals` are paused by the essential-only cron order. Either allow them as an exception (add both to `config/dot_cron.php` `essential`) or have the policy say they are paused |
 | DMARC | `_dmarc.infodot.co.za` is `p=none` with no `rua`; SPF ends `~all` |
 | Dot.Notify | Optional: set the secret and `DESIGN_INTEGRATION_NOTIFY=true`, then create the event rules in Notify |
@@ -148,3 +148,15 @@ operational Highs (R1-01, R1-02) are owner items.
 - SQLite measurements: `docs/programme/EA4_SQLITE_PERF.md`.
 - Each phase's PR description lists its checks.
 - Exploit-level detail for security findings stays out of this public repository, in the owner's private audit folder.
+
+## 10. Update, 2026-12-01 (after this report was written)
+
+- **Backups: correction.** Sections 1, 2, 4 and 5 first said scheduled backups were paused by the 2026-11-27 cron order.
+  That was wrong. The nightly backup cron line was never removed: the InfoDot `backups.yml` inventory shows a 02:40
+  backup of every app on the host, and its `schedule` mode reported the line already in place. What is missing is a
+  copy off the host (`BACKUP_OFFSITE`). The scores in section 2 are left as the reviewers gave them.
+- **Deployed.** `b08059a` (#42 to #65) went live through `deploy.yml`, after a `backups.yml` run and verify of
+  Dot.Design. Preflight had no failures, the SQLite file is in WAL mode, and the smoke check passed.
+- **Mail.** `mail-config.yml` copied InfoDot's mail settings (mailer `smtp`, sender on infodot.co.za, previous `.env`
+  kept on the host) and its test send was accepted (1 sent, 0 failed).
+
