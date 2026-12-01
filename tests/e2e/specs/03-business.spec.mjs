@@ -125,14 +125,13 @@ test('business: brand, design, share, comment, review, approve, stale, export, i
         `/design/projects/${projectId}`, `/design/projects/${projectId}/document`, `/design/projects/${projectId}/versions`, `/design/projects/${projectId}/comments`,
         `/design/projects/${projectId}/shares`, `/design/projects/${projectId}/reviews`, `/design/projects/${projectId}/thumbnail`, `/design/projects/${projectId}/people`,
         `/design/projects/${projectId}/activity`, `/design/projects/${projectId}/grants`, `/design/projects/${projectId}/brand`,
-        `/design/projects/${projectId}/canvases/${page1.id}/export.png`, `/design/projects/${projectId}/canvases/${page1.id}/export.svg`,
         `/design/brand/updates/${projectId}`,
     ];
     const assetRows = sql('select distinct a.id from design_assets a join design_canvases c on c.design_project_id = ? where c.elements like \'%"asset_id":\' || a.id || \'%\'', [projectId]);
     for (const a of assetRows) urls.push(`/design/projects/${projectId}/assets/${a.id}/file`);
     const kitAsset = sql('select a.id from design_assets a join brand_assets b on b.design_asset_id = a.id where b.brand_kit_id = ?', [kit.id]);
     for (const a of kitAsset) urls.push(`/design/assets/${a.id}/file`);
-    assert.ok(urls.length > 14, 'asset URLs included');
+    assert.ok(urls.length > 12, 'asset URLs included'); // EA-6b: the two v1 export URLs are gone
 
     await step(xp, 'outsider gets 404 everywhere', async () => {
         await xp.goto('/design/projects');

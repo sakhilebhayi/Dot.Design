@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Events\DesignCanvasSaved;
-use App\Events\DesignExported;
 use App\Models\DesignProject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,9 +28,9 @@ class DesignCanvasEditingTest extends TestCase
         $user = User::factory()->withPersonalTeam()->create();
         $project = $this->makeProjectWithCanvas($user);
 
-        $response = $this->actingAs($user)->post(route('design.projects.canvases.store', $project));
+        // EA-6b: through the studio's page endpoint (the v1 form route is gone).
+        $this->actingAs($user)->postJson(route('design.projects.pages.store', $project), [])->assertSuccessful();
 
-        $response->assertRedirect(route('design.projects.show', $project));
         $this->assertSame(2, $project->canvases()->count());
         // Not ->orderByDesc('page_number')->first() -- canvases() already
         // bakes in ->orderBy('page_number') ASC (see DesignProject::canvases()),
@@ -49,7 +48,7 @@ class DesignCanvasEditingTest extends TestCase
         $canvas = $project->canvases()->first();
 
         $response = $this->actingAs($user)->putJson(
-            route('design.projects.canvases.update', [$project, $canvas]),
+            route('design.projects.pages.update', [$project, $canvas]),
             [
                 'revision' => 1,
                 'elements' => [
@@ -75,7 +74,7 @@ class DesignCanvasEditingTest extends TestCase
         $canvas = $project->canvases()->first();
 
         $response = $this->actingAs($user)->putJson(
-            route('design.projects.canvases.update', [$project, $canvas]),
+            route('design.projects.pages.update', [$project, $canvas]),
             ['revision' => 1, 'elements' => [['type' => 'video', 'x' => 0, 'y' => 0]]]
         );
 
@@ -97,44 +96,10 @@ class DesignCanvasEditingTest extends TestCase
         $intruderProject = $this->makeProjectWithCanvas($intruder);
 
         $response = $this->actingAs($intruder)->putJson(
-            route('design.projects.canvases.update', [$intruderProject, $canvas]),
+            route('design.projects.pages.update', [$intruderProject, $canvas]),
             ['revision' => 1, 'elements' => []]
         );
 
         $response->assertNotFound();
-    }
-
-    public function test_exporting_a_canvas_produces_svg_with_the_elements(): void
-    {
-        Event::fake([DesignExported::class]);
-        $user = User::factory()->withPersonalTeam()->create();
-        $project = $this->makeProjectWithCanvas($user);
-        $canvas = $project->canvases()->first();
-        $canvas->update(['elements' => [
-            ['id' => 'a1', 'type' => 'text', 'x' => 10, 'y' => 20, 'width' => 200, 'height' => 40, 'text' => 'Hello & Welcome', 'fontSize' => 24, 'color' => '#111111'],
-            ['id' => 'a2', 'type' => 'rectangle', 'x' => 0, 'y' => 0, 'width' => 100, 'height' => 100, 'fill' => '#ec4899'],
-        ]]);
-
-        $response = $this->actingAs($user)->get(route('design.projects.canvases.export.svg', [$project, $canvas]));
-
-        $response->assertOk();
-        $response->assertHeader('Content-Type', 'image/svg+xml');
-        $svg = $response->getContent();
-        $this->assertStringContainsString('<svg', $svg);
-        $this->assertStringContainsString('Hello &amp; Welcome', $svg);
-        $this->assertStringContainsString('fill="#ec4899"', $svg);
-        Event::assertDispatched(DesignExported::class, fn ($event) => $event->canvas->id === $canvas->id && $event->format === 'svg');
-    }
-
-    public function test_a_user_cannot_export_another_users_canvas(): void
-    {
-        $owner = User::factory()->withPersonalTeam()->create();
-        $intruder = User::factory()->withPersonalTeam()->create();
-        $project = $this->makeProjectWithCanvas($owner);
-        $canvas = $project->canvases()->first();
-
-        $this->actingAs($intruder)
-            ->get(route('design.projects.canvases.export.svg', [$project, $canvas]))
-            ->assertNotFound();
     }
 }

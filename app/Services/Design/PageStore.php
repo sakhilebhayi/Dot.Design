@@ -55,16 +55,6 @@ class PageStore
     }
 
     /**
-     * Save values the caller has already validated (the v1 editor route). Same CAS, snapshot and review handling.
-     *
-     * @param  array<string, mixed>  $values  elements (array) and optionally background_color
-     */
-    public function savePrepared(DesignProject $project, DesignCanvas $page, User $actor, int $revision, array $values): PageSaveResult
-    {
-        return $this->commit($project, $page, $actor, $revision, $values, null);
-    }
-
-    /**
      * @param  array<string, mixed>  $values
      */
     private function commit(DesignProject $project, DesignCanvas $page, User $actor, int $revision, array $values, ?SanitisedPage $clean): PageSaveResult

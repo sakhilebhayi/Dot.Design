@@ -231,12 +231,4 @@ class StudioEditorPageTest extends TestCase
     {
         $this->getJson(route('design.studio.elements'))->assertUnauthorized();
     }
-
-    public function test_the_old_canvas_route_still_works_for_api_compatibility(): void
-    {
-        [$user, $project] = $this->ownerWithProject();
-        $canvas = $project->canvases()->first();
-
-        $this->actingAs($user)->putJson(route('design.projects.canvases.update', [$project, $canvas]), ['revision' => $canvas->revision, 'elements' => [], 'background_color' => '#ffffff'])->assertOk();
-    }
 }

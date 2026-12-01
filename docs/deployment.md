@@ -111,7 +111,6 @@ The pipeline requires `<app>/.env` to exist and never overwrites it. Create it f
 | `ALLOW_REGISTRATION` | `false` | |
 | `SECURITY_HSTS_SECONDS`, `SECURITY_CSP_REPORT_ONLY` | `15552000`, `true` | The CSP is report-only until the `csp.violation` log entries have been reviewed. |
 | `ANTHROPIC_API_KEY` | blank until the assistant is wanted | **Setting a key makes the assistant bill per call.** `DESIGN_AI_ENABLED`, `DESIGN_AI_MODEL` (default `claude-sonnet-5-5`), `DESIGN_AI_USER_DAILY` (60), `DESIGN_AI_WORKSPACE_DAILY` (300), `DESIGN_AI_PER_MINUTE` (12), `DESIGN_AI_TIMEOUT` (60), `DESIGN_AI_RETRIES` (2), `DESIGN_AI_BASE_URL` bound it. See `docs/R45_OPERATIONS.md`. |
-| `AI_IMAGE_DRIVER` | `mock` | The legacy placeholder driver; nothing in the product links to it. Leave as is. |
 | `DESIGN_INTEGRATION_NOTIFY`, `NOTIFY_INGEST_URL`, `NOTIFY_INGEST_SECRET` | `false` until the other side is ready | Dot.Notify email. Needs the queue worker. |
 | `DESIGN_INTEGRATION_FILES`, `FILES_API_URL`, `FILES_PLATFORM_SECRET` | `false` until the other side is ready | Save exports to Dot.Files. |
 | `DESIGN_INTEGRATION_MEMBERSHIP` | `false` until InfoDot lists `design` | Instant removal of ex-members. Uses `INFODOT_SERVICE_SECRET`. |

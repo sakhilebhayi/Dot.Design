@@ -33,7 +33,7 @@ class DesignCanvasRevisionTest extends TestCase
 
     private function save(User $user, DesignProject $project, DesignCanvas $canvas, array $payload)
     {
-        return $this->actingAs($user)->putJson(route('design.projects.canvases.update', [$project, $canvas]), $payload);
+        return $this->actingAs($user)->putJson(route('design.projects.pages.update', [$project, $canvas]), $payload);
     }
 
     public function test_new_canvases_start_at_revision_one(): void

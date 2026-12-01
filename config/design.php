@@ -13,9 +13,6 @@
 
 return [
 
-    // EA-4 F-02: the retired v1 endpoints (routes/web.php). Off in production; phpunit turns it on until EA-6 removes them.
-    'legacy_v1_api' => (bool) env('DESIGN_LEGACY_V1_API', false),
-
     'assets' => [
         // Private disk (config/filesystems.php). Never point this at "public":
         // files are only ever served through the policy-checked route.
@@ -59,12 +56,6 @@ return [
         'max_embed_bytes' => 6 * 1024 * 1024,
         // Total bytes of images embedded in a single export.
         'max_embed_total_bytes' => 20 * 1024 * 1024,
-        // Absolute path to a .ttf/.otf used to draw text in PNG exports.
-        // Without one, PNG export refuses canvases that contain text.
-        'png_font' => env('DESIGN_EXPORT_FONT'),
-        // PNG export refuses canvases larger than this (per side / in total).
-        'png_max_dimension' => 4096,
-        'png_max_megapixels' => 16,
     ],
 
     /*

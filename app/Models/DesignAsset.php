@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasWorkspaceScope;
-use App\Services\Ai\AiImageResult;
 use App\Support\Design\DesignAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +12,9 @@ use Illuminate\Support\Facades\Storage;
 
 class DesignAsset extends Model
 {
+    /** The label shown wherever a placeholder picture (left by the retired v1 image generator) is surfaced. */
+    public const PLACEHOLDER_LABEL = 'Placeholder (no AI provider connected)';
+
     use HasWorkspaceScope;
 
     public const LICENSES = ['own', 'brand', 'builtin'];
@@ -193,7 +195,7 @@ class DesignAsset extends Model
             'url' => $this->displayUrl(),
             'preview_url' => $this->previewPath() === null ? null : $this->displayUrl().'?size=preview',
             'placeholder' => $this->isPlaceholder(),
-            'placeholder_label' => $this->isPlaceholder() ? AiImageResult::PLACEHOLDER_LABEL : null,
+            'placeholder_label' => $this->isPlaceholder() ? self::PLACEHOLDER_LABEL : null,
             'stored' => $this->isStoredUpload(),
             'width' => $this->width,
             'height' => $this->height,

@@ -34,7 +34,6 @@ class RouteAuthorisationMatrixTest extends TestCase
     {
         return match ($name) {
             'design.projects.pages.update' => ['revision' => 1, 'elements' => []],
-            'design.projects.canvases.update' => ['revision' => 1, 'elements' => []],
             'design.projects.pages.order' => ['order' => [$t['page']->id]],
             'design.projects.update' => ['name' => 'Renamed'],
             'design.projects.versions.store' => ['label' => 'x'],
@@ -48,7 +47,6 @@ class RouteAuthorisationMatrixTest extends TestCase
             'design.projects.brand.link' => ['kit_id' => $t['kit']->id],
             'design.projects.brand.apply' => ['all' => true],
             'design.projects.copies.store' => ['format_key' => 'instagram-post-square', 'pages' => [['elements' => []]]],
-            'design.projects.ai-generations.store' => ['prompt' => 'a cat'],
             'design.projects.assistant.improve', 'design.assistant.improve' => ['instruction' => 'make it better', 'page_id' => $t['page']->id],
             'design.assistant.proposals.store' => ['page_id' => $t['page']->id, 'label' => 'x', 'ops' => [['op' => 'noop']]],
             'design.projects.pages.store' => [],
@@ -376,8 +374,9 @@ class RouteAuthorisationMatrixTest extends TestCase
 
         foreach ([
             'design.projects.shares.index', 'design.projects.grants.index', 'design.projects.activity',
-            // Taking a file out is the Export capability, which a Reviewer does not have (R-45 finding S-1).
-            'design.projects.canvases.export.svg', 'design.projects.canvases.export.png',
+            // Taking a file out is the Export capability, which a Reviewer does not have (R-45 finding S-1). Since EA-6b the
+            // studio's export record is the only export route (the v1 server SVG/PNG downloads are gone).
+            'design.projects.exports.store',
         ] as $name) {
             $route = collect(RouteCatalog::all())->first(fn ($r) => $r->getName() === $name);
             $response = $this->send($viewer, $route, RouteCatalog::url($route, $t), $t);
@@ -386,8 +385,9 @@ class RouteAuthorisationMatrixTest extends TestCase
         }
 
         // An editor, who does have Export, is let through (so the 403 above is the capability and not a broken route).
-        $svg = collect(RouteCatalog::all())->first(fn ($r) => $r->getName() === 'design.projects.canvases.export.svg');
-        $this->assertSame(200, $this->send($t['editor'], $svg, RouteCatalog::url($svg, $t), $t)->getStatusCode());
+        $export = collect(RouteCatalog::all())->first(fn ($r) => $r->getName() === 'design.projects.exports.store');
+        $status = $this->send($t['editor'], $export, RouteCatalog::url($export, $t), $t)->getStatusCode();
+        $this->assertTrue($status >= 200 && $status < 300, "an editor may record an export (got {$status})");
     }
 
     // -------------------------------------------------------------- removed members and gone rows

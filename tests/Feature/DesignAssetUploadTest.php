@@ -11,12 +11,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\ImageFixtures;
+use Tests\Support\LegacyPlaceholders;
 use Tests\Support\ReadsEditorBoot;
 use Tests\TestCase;
 
 class DesignAssetUploadTest extends TestCase
 {
     use ImageFixtures;
+    use LegacyPlaceholders;
     use ReadsEditorBoot;
     use RefreshDatabase;
 
@@ -633,9 +635,7 @@ class DesignAssetUploadTest extends TestCase
     {
         $user = $this->user();
         $project = $this->project($user);
-        $this->actingAs($user)->post(route('design.projects.ai-generations.store', $project), ['prompt' => 'a fox']);
-
-        $asset = DesignAsset::withoutGlobalScopes()->sole();
+        $asset = $this->legacyPlaceholder($user, $project);
         $this->assertSame($project->id, $asset->design_project_id);
         $this->assertNull($asset->disk);
 

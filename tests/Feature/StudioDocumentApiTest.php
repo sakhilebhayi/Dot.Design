@@ -287,21 +287,6 @@ class StudioDocumentApiTest extends TestCase
         $this->assertCount(1, $saved->elements);
     }
 
-    public function test_the_v1_route_still_works_and_shares_the_same_revision_counter(): void
-    {
-        $user = $this->person();
-        $project = $this->project($user);
-        $page = $project->canvases()->first();
-
-        $this->actingAs($user)->putJson(route('design.projects.canvases.update', [$project, $page]), [
-            'revision' => 1, 'elements' => [['id' => 'a', 'type' => 'rectangle', 'x' => 0, 'y' => 0, 'width' => 10, 'height' => 10, 'fill' => '#ec4899']], 'background_color' => '#f5f5f5',
-        ])->assertOk()->assertJsonPath('revision', 2);
-
-        $this->assertSame('rectangle', DesignCanvas::find($page->id)->elements[0]['type'], 'the v1 editor keeps v1 storage');
-        $this->actingAs($user)->putJson(route('design.projects.pages.update', [$project, $page]), ['revision' => 1, 'elements' => []])->assertStatus(409);
-        $this->actingAs($user)->putJson(route('design.projects.pages.update', [$project, $page]), ['revision' => 2, 'elements' => []])->assertOk();
-    }
-
     public function test_saving_takes_an_automatic_snapshot_at_most_every_ten_minutes(): void
     {
         $user = $this->person();
