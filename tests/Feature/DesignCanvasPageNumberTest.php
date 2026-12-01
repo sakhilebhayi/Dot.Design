@@ -52,8 +52,8 @@ class DesignCanvasPageNumberTest extends TestCase
         $user = User::factory()->withPersonalTeam()->create();
         $project = $this->project($user);
 
-        $this->actingAs($user)->post(route('design.projects.canvases.store', $project))->assertRedirect();
-        $this->actingAs($user)->post(route('design.projects.canvases.store', $project))->assertRedirect();
+        $this->actingAs($user)->postJson(route('design.projects.pages.store', $project), [])->assertSuccessful();
+        $this->actingAs($user)->postJson(route('design.projects.pages.store', $project), [])->assertSuccessful();
 
         $this->assertSame([1, 2, 3], $project->canvases()->pluck('page_number')->all());
     }
@@ -74,7 +74,7 @@ class DesignCanvasPageNumberTest extends TestCase
             }
         });
 
-        $this->actingAs($user)->post(route('design.projects.canvases.store', $project))->assertRedirect();
+        $this->actingAs($user)->postJson(route('design.projects.pages.store', $project), [])->assertSuccessful();
 
         $this->assertSame(1, $failures);
         $this->assertSame([1, 2], $project->canvases()->pluck('page_number')->all());

@@ -388,24 +388,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$height\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/CanvasPngExporter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$width\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/CanvasPngExporter.php
-
-		-
-			message: '#^Parameter \#1 \$project of class App\\Services\\ExportImageResolver constructor expects App\\Models\\DesignProject, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/CanvasPngExporter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$height\.$#'
-			identifier: property.notFound
-			count: 1
 			path: app/Services/CanvasSvgExporter.php
 
 		-

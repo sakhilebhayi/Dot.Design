@@ -101,7 +101,7 @@ class DesignPreflightTest extends TestCase
         $this->assertSame(0, $code, $out);
         $this->assertStringContainsString('Preflight OK', $out);
 
-        foreach (['Dot.Notify', 'Dot.Files', 'InfoDot membership webhook', 'Dot.Analytics snapshot', 'Assistant (AI)', 'AI image generation'] as $name) {
+        foreach (['Dot.Notify', 'Dot.Files', 'InfoDot membership webhook', 'Dot.Analytics snapshot', 'Assistant (AI)'] as $name) {
             $this->assertSame('OFF', $this->statusOf($out, $name), "$name should read OFF\n$out");
         }
 

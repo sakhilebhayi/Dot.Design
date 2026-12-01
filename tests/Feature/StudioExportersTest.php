@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\DesignCanvas;
-use App\Services\CanvasPngExporter;
 use App\Services\CanvasSvgExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\StudioWorld;
@@ -103,19 +102,5 @@ class StudioExportersTest extends TestCase
 
         $this->assertStringContainsString('href="https://example.test/a/5?x=1&amp;y=&quot;2&quot;"', $svg);
         $this->assertNotFalse(simplexml_load_string($svg));
-    }
-
-    public function test_the_png_exporter_does_not_crash_on_v2_pages(): void
-    {
-        $page = $this->v2Page();
-        $page->update(['elements' => array_values(array_filter($page->elements, fn ($e) => $e['type'] !== 'text'))]);
-
-        $png = app(CanvasPngExporter::class)->export($page->fresh());
-
-        $this->assertStringStartsWith("\x89PNG", $png);
-        $info = getimagesizefromstring($png);
-        $this->assertSame([400, 300], [$info[0], $info[1]]);
-        $image = imagecreatefromstring($png);
-        $this->assertSame(0x112233, imagecolorat($image, 399, 299) & 0xFFFFFF, 'v2 background colour');
     }
 }

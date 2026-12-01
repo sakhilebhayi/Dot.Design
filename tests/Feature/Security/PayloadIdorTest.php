@@ -63,8 +63,6 @@ class PayloadIdorTest extends TestCase
         $this->actingAs($user)->putJson(route('design.projects.pages.update', [$this->a['project'], $page]), [
             'revision' => $revision, 'elements' => [['id' => 'g1', 'type' => 'group', 'x' => 0, 'y' => 0, 'width' => 100, 'height' => 100, 'children' => [$this->image($foreign)]]],
         ])->assertStatus(422);
-        // The v1 editor save.
-        $this->actingAs($user)->putJson(route('design.projects.canvases.update', [$this->a['project'], $page]), ['revision' => $revision, 'elements' => [$this->image($foreign)]])->assertStatus(422);
         // A copy to another format.
         $this->actingAs($user)->postJson(route('design.projects.copies.store', $this->a['project']), [
             'format_key' => 'instagram-post-square', 'pages' => [['elements' => [$this->image($foreign)]]],

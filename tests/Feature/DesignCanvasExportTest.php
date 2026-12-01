@@ -2,14 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Events\DesignExported;
 use App\Models\DesignAsset;
 use App\Models\DesignCanvas;
 use App\Models\DesignProject;
 use App\Models\User;
+use App\Services\CanvasSvgExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\ImageFixtures;
 use Tests\TestCase;
@@ -49,20 +48,10 @@ class DesignCanvasExportTest extends TestCase
 
     private function svg(User $user, DesignProject $project, DesignCanvas $canvas): string
     {
-        return $this->actingAs($user)->get(route('design.projects.canvases.export.svg', [$project, $canvas]))->assertOk()->getContent();
-    }
+        // EA-6b: the SVG exporter now serves the public share page only (the v1 download route is gone); it is tested directly.
+        $this->actingAs($user);
 
-    private function png(User $user, DesignProject $project, DesignCanvas $canvas)
-    {
-        return $this->actingAs($user)->get(route('design.projects.canvases.export.png', [$project, $canvas]));
-    }
-
-    private function pixel(string $pngBytes, int $x, int $y): array
-    {
-        $img = imagecreatefromstring($pngBytes);
-        $c = imagecolorat($img, $x, $y);
-
-        return [($c >> 16) & 255, ($c >> 8) & 255, $c & 255];
+        return app(CanvasSvgExporter::class)->export($canvas->fresh());
     }
 
     /** A rectangle of the given colour, centred at ($cx,$cy), as an element. */
@@ -224,157 +213,5 @@ class DesignCanvasExportTest extends TestCase
         $this->assertStringNotContainsString('<script', $svg);
         $this->assertStringContainsString('&lt;script&gt;', $svg);
         $this->assertNotFalse(simplexml_load_string($svg), 'export must be well-formed XML');
-    }
-
-    // ── PNG ────────────────────────────────────────────────────────────
-
-    public function test_png_export_renders_rectangles_over_the_background(): void
-    {
-        Event::fake([DesignExported::class]);
-        $user = $this->user();
-        [$project, $canvas] = $this->canvasFor($user, [$this->rect(100, 100, 60, 40, '#ff0000')], 400, 300, '#00ff00');
-
-        $response = $this->png($user, $project, $canvas)->assertOk();
-
-        $this->assertSame('image/png', $response->headers->get('Content-Type'));
-        $this->assertStringContainsString('attachment', $response->headers->get('Content-Disposition'));
-        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
-        $bytes = $response->getContent();
-        $this->assertSame([400, 300], array_slice(getimagesizefromstring($bytes), 0, 2));
-        $this->assertSame([255, 0, 0], $this->pixel($bytes, 100, 100));
-        $this->assertSame([0, 255, 0], $this->pixel($bytes, 10, 10));
-        Event::assertDispatched(DesignExported::class, fn ($e) => $e->format === 'png' && $e->canvas->id === $canvas->id);
-    }
-
-    public function test_png_export_applies_rotation(): void
-    {
-        $user = $this->user();
-        // 100x20 bar rotated 90 degrees about (200,150): becomes 20 wide, 100 tall.
-        [$project, $canvas] = $this->canvasFor($user, [$this->rect(200, 150, 100, 20, '#0000ff', ['rotation' => 90])], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        $this->assertSame([0, 0, 255], $this->pixel($bytes, 200, 110), 'rotated bar reaches up');
-        $this->assertSame([0, 0, 255], $this->pixel($bytes, 200, 190), 'and down');
-        $this->assertSame([255, 255, 255], $this->pixel($bytes, 155, 150), 'the unrotated left end is now empty');
-    }
-
-    public function test_png_export_applies_opacity(): void
-    {
-        $user = $this->user();
-        [$project, $canvas] = $this->canvasFor($user, [$this->rect(100, 100, 80, 80, '#000000', ['opacity' => 0.5])], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        [$r, $g, $b] = $this->pixel($bytes, 100, 100);
-        $this->assertEqualsWithDelta(128, $r, 6);
-        $this->assertSame($r, $g);
-        $this->assertSame($r, $b);
-    }
-
-    public function test_png_export_draws_image_elements_from_the_private_disk(): void
-    {
-        $user = $this->user();
-        // left half red, right half blue (see ImageFixtures::imageBytes)
-        $asset = $this->asset($user, 1, $this->imageBytes('png', 60, 40));
-        [$project, $canvas] = $this->canvasFor($user, [
-            ['id' => 'i', 'type' => 'image', 'asset_id' => $asset->id, 'x' => 100, 'y' => 100, 'width' => 120, 'height' => 80],
-        ], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        $this->assertSame([220, 40, 40], $this->pixel($bytes, 120, 140), 'left half of the picture, scaled up');
-        $this->assertSame([40, 60, 220], $this->pixel($bytes, 200, 140), 'right half');
-        $this->assertSame([255, 255, 255], $this->pixel($bytes, 90, 140), 'outside the element');
-    }
-
-    public function test_png_export_rotates_image_elements(): void
-    {
-        $user = $this->user();
-        $asset = $this->asset($user, 1, $this->imageBytes('png', 60, 40));
-        // 120x40 image rotated 90 degrees about (200,150) occupies x 180..220, y 90..210
-        [$project, $canvas] = $this->canvasFor($user, [
-            ['id' => 'i', 'type' => 'image', 'asset_id' => $asset->id, 'x' => 140, 'y' => 130, 'width' => 120, 'height' => 40, 'rotation' => 90],
-        ], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        $this->assertNotSame([255, 255, 255], $this->pixel($bytes, 200, 100), 'the rotated image reaches the top');
-        $this->assertSame([255, 255, 255], $this->pixel($bytes, 150, 150), 'the old horizontal extent is empty');
-    }
-
-    public function test_png_export_marks_placeholders_it_cannot_draw(): void
-    {
-        $user = $this->user();
-        $placeholder = DesignAsset::create([
-            'user_id' => $user->id, 'name' => 'fox', 'type' => 'image', 'file_path' => 'https://placehold.co/10x10', 'meta' => ['placeholder' => true],
-        ]);
-        [$project, $canvas] = $this->canvasFor($user, [
-            ['id' => 'i', 'type' => 'image', 'asset_id' => $placeholder->id, 'x' => 100, 'y' => 100, 'width' => 100, 'height' => 100],
-        ], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        $this->assertNotSame([255, 255, 255], $this->pixel($bytes, 150, 150), 'a grey stand-in box, not a silent gap');
-    }
-
-    public function test_png_export_refuses_text_when_no_font_is_configured(): void
-    {
-        config(['design.export.png_font' => null]);
-        $user = $this->user();
-        [$project, $canvas] = $this->canvasFor($user, [
-            ['id' => 't', 'type' => 'text', 'x' => 0, 'y' => 0, 'width' => 100, 'height' => 40, 'text' => 'Hello', 'fontSize' => 20, 'color' => '#000000'],
-        ]);
-
-        $this->actingAs($user)->from('/back')->get(route('design.projects.canvases.export.png', [$project, $canvas]))
-            ->assertRedirect('/back')
-            ->assertSessionHas('error', fn ($m) => str_contains($m, 'text') && str_contains($m, 'SVG'));
-    }
-
-    public function test_png_export_draws_text_when_a_font_is_configured(): void
-    {
-        $font = collect([
-            '/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial Unicode.ttf',
-            '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf',
-        ])->first(fn ($p) => is_file($p));
-        if (! $font || ! function_exists('imagettftext')) {
-            $this->markTestSkipped('No TrueType font available on this machine.');
-        }
-        config(['design.export.png_font' => $font]);
-        $user = $this->user();
-        [$project, $canvas] = $this->canvasFor($user, [
-            ['id' => 't', 'type' => 'text', 'x' => 20, 'y' => 20, 'width' => 300, 'height' => 80, 'text' => 'MMMM', 'fontSize' => 60, 'color' => '#000000'],
-        ], 400, 300, '#ffffff');
-
-        $bytes = $this->png($user, $project, $canvas)->assertOk()->getContent();
-
-        $img = imagecreatefromstring($bytes);
-        $dark = 0;
-        for ($x = 20; $x < 320; $x += 3) {
-            for ($y = 20; $y < 100; $y += 3) {
-                $dark += (imagecolorat($img, $x, $y) & 0xFF) < 100 ? 1 : 0;
-            }
-        }
-        $this->assertGreaterThan(20, $dark, 'text pixels were drawn');
-    }
-
-    public function test_png_export_refuses_canvases_beyond_the_size_limit(): void
-    {
-        config(['design.export.png_max_dimension' => 500]);
-        $user = $this->user();
-        [$project, $canvas] = $this->canvasFor($user, [], 600, 300);
-
-        $this->actingAs($user)->from('/back')->get(route('design.projects.canvases.export.png', [$project, $canvas]))
-            ->assertRedirect('/back')->assertSessionHas('error', fn ($m) => str_contains($m, 'SVG'));
-    }
-
-    public function test_png_export_belongs_to_the_owner(): void
-    {
-        $owner = $this->user();
-        [$project, $canvas] = $this->canvasFor($owner, [$this->rect(10, 10, 5, 5, '#000000')]);
-
-        $this->actingAs($this->user())->get(route('design.projects.canvases.export.png', [$project, $canvas]))->assertNotFound();
-        auth()->forgetGuards();
-        $this->get(route('design.projects.canvases.export.png', [$project, $canvas]))->assertRedirect(route('login'));
     }
 }

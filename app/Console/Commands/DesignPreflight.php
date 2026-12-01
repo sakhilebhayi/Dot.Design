@@ -658,9 +658,6 @@ class DesignPreflight extends Command
             $this->add(self::PASS, 'Integrations', 'Assistant (AI)', 'on, model '.config('design_ai.model').'; billed per call, capped at '.config('design_ai.limits.user_daily').' per person and '.config('design_ai.limits.workspace_daily').' per workspace a day');
         }
 
-        $driver = (string) config('ai_image.driver', 'mock');
-        $this->add($driver === 'mock' ? self::OFF : self::WARN, 'Integrations', 'AI image generation', $driver === 'mock' ? 'mock driver (honest placeholder, no real provider is contacted)' : "driver {$driver}: real, billed image calls.");
-
         $this->integration('Dot.Notify', 'design_integrations.notify', ['url' => 'NOTIFY_INGEST_URL', 'secret' => 'NOTIFY_INGEST_SECRET'], 'DESIGN_INTEGRATION_NOTIFY');
         $this->integration('Dot.Files', 'design_integrations.files', ['url' => 'FILES_API_URL', 'secret' => 'FILES_PLATFORM_SECRET'], 'DESIGN_INTEGRATION_FILES');
 
@@ -682,13 +679,6 @@ class DesignPreflight extends Command
             $this->add(self::WARN, 'Integrations', 'Dot.Analytics snapshot', 'partly set (nothing is sent until the URL, secret and company uuid are all set)');
         } else {
             $this->add(self::PASS, 'Integrations', 'Dot.Analytics snapshot', 'on, aggregate counts once a day');
-        }
-
-        $font = config('design.export.png_font');
-        if (blank($font)) {
-            $this->add(self::OFF, 'Integrations', 'Server PNG font', 'DESIGN_EXPORT_FONT unset; only the legacy server PNG endpoint is affected (the editor exports in the browser)');
-        } else {
-            $this->add(is_file((string) $font) ? self::PASS : self::FAIL, 'Integrations', 'Server PNG font', is_file((string) $font) ? (string) $font : "DESIGN_EXPORT_FONT points at {$font}, which does not exist.");
         }
     }
 
