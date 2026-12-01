@@ -146,11 +146,7 @@ class DesignAsset extends Model
         $visibleCount = $visiblePages ?? count($visible);
         $total = 0;
 
-        DesignCanvas::query()
-            ->whereIn('design_project_id', DesignProject::withoutGlobalScopes()
-                ->select('id')
-                ->where(fn ($q) => $q->where('user_id', $this->user_id)->orWhere(fn ($t) => $t->whereNotNull('team_id')->where('team_id', $this->team_id))))
-            ->select(['id', 'elements', 'background'])
+        $this->pagesInReach()
             ->lazyById()
             ->each(function (DesignCanvas $canvas) use (&$total): void {
                 if ($this->isPlacedOn($canvas)) {
@@ -159,6 +155,42 @@ class DesignAsset extends Model
             });
 
         return ['visible' => $visible, 'hidden' => max(0, $total - $visibleCount)];
+    }
+
+    /**
+     * Every page this picture could be placed on: the uploader's own designs and their workspace's.
+     *
+     * @return Builder<DesignCanvas>
+     */
+    public function pagesInReach()
+    {
+        return DesignCanvas::query()
+            ->whereIn('design_project_id', DesignProject::withoutGlobalScopes()
+                ->select('id')
+                ->where(fn ($q) => $q->where('user_id', $this->user_id)->orWhere(fn ($t) => $t->whereNotNull('team_id')->where('team_id', $this->team_id))))
+            ->select(['id', 'elements', 'background']);
+    }
+
+    /**
+     * EA-8 (review R2-01/R2-02): delete this picture unless a page saved since $since now places it. The caller has
+     * already run the full usage scan OUTSIDE any transaction (it decodes every page in reach, which can take seconds
+     * on a large workspace and must never hold the SQLite write lock). This short transaction re-reads only the pages
+     * saved since the scan began, then deletes. A save that commits after it is refused by PageStore, which checks
+     * inside its own transaction that every picture it places still exists.
+     */
+    public function deleteUnlessPlacedSince(\DateTimeInterface $since): bool
+    {
+        return DB::transaction(function () use ($since): bool {
+            foreach ($this->pagesInReach()->where('updated_at', '>=', $since)->lazyById() as $page) {
+                if ($this->isPlacedOn($page)) {
+                    return false;
+                }
+            }
+
+            $this->delete();
+
+            return true;
+        });
     }
 
     /** A file we hold on a private disk, as opposed to an external URL such as the mock AI placeholder. */

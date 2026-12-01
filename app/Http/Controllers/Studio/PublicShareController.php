@@ -51,12 +51,48 @@ class PublicShareController extends Controller
             ])->all();
 
         return response()->view('design.share', [
+            'icons' => $this->iconsUsed($document),
             'document' => $document,
             'pages' => $pages,
             'token' => $token,
             'canComment' => $share->permission === 'comment',
             'canDownload' => (bool) $share->download_allowed,
         ]);
+    }
+
+    /**
+     * EA-8 (review R3-01): the library icons the shared design uses, so the viewer draws them (and its downloads) as the
+     * editor does; without them every icon outside the built-in dozen fell back to a star. Only the used ones are sent.
+     *
+     * @param  array<string, mixed>  $document
+     * @return array<string, mixed>
+     */
+    private function iconsUsed(array $document): array
+    {
+        $names = [];
+        $walk = function (array $elements) use (&$walk, &$names): void {
+            foreach ($elements as $e) {
+                if (is_array($e) && ($e['type'] ?? null) === 'icon' && is_string($e['icon'] ?? null)) {
+                    $names[$e['icon']] = true;
+                }
+                if (is_array($e) && is_array($e['children'] ?? null)) {
+                    $walk($e['children']);
+                }
+            }
+        };
+
+        foreach ((array) ($document['pages'] ?? []) as $page) {
+            $walk((array) ($page['elements'] ?? []));
+        }
+
+        if ($names === []) {
+            return [];
+        }
+
+        $file = resource_path('design/icons.json');
+        $all = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($all) ? array_intersect_key($all, $names) : [];
     }
 
     /**

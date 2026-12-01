@@ -39,7 +39,7 @@ The design assistant is optional. When you use it, what you typed, a summary of 
 Dot.Design is part of the Dot Ecosystem, and some information is exchanged with other Dot platforms run by BluePin:
 
 - **InfoDot** signs you in and tells us which workspaces you belong to.
-- **Dot.Notify** (when your business turns it on) sends you an email when someone comments on, asks you to review, or decides on a design. It receives your email address, the design's name, the name of the person who acted, and a link.
+- **Notifications**: when someone comments on your design, mentions you, asks you to review, decides on your review request or gives you access to a design, Dot.Design shows it under the bell and emails you (you can turn the email off in Studio settings). If your business turns on **Dot.Notify**, Dot.Notify sends the email for comments and reviews instead; it receives your email address, the design's name, the name of the person who acted, and a link.
 - **Dot.Files** (only when you choose "Save to Dot.Files") receives the exported file, which everyone in your business can then see.
 - **Dot.Analytics** receives two daily counts per business (designs and pictures). It receives no personal information.
 
@@ -54,6 +54,7 @@ Dot.Design uses a small number of strictly necessary cookies to keep you signed 
 - The record of what was done in a workspace (activity): 2 years. The record of exports: 1 year.
 - Assistant requests and suggestions: 90 days (180 days for a suggestion you applied).
 - Share links that have expired or been turned off: removed 90 days later. Comments left through them stay with the design.
+- Notifications (the bell and the notifications page): 180 days.
 - Security logs: 14 days. Sessions end after 2 hours without activity.
 - Backups: a deleted record can remain in a backup until that backup is replaced.
 

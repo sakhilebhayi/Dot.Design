@@ -276,7 +276,7 @@ jobs:
           CHROME_BIN: /usr/bin/google-chrome
         run: tests/Support/a11y-ci.sh
 
-  # ==== R-45 perf: PostgreSQL parity (production runs PostgreSQL, the tests job above runs SQLite) ====
+  # ==== R-45 perf: PostgreSQL parity (production runs SQLite, like the tests job above; PostgreSQL stays supported) ====
   pgsql-tests:
     name: PHP suite on PostgreSQL
     runs-on: ubuntu-latest

@@ -308,7 +308,7 @@ class DesignPreflight extends Command
             $production && $mailBad ? self::WARN : self::PASS,
             'Application',
             'Mail',
-            $mailer.($production && $mailBad ? ': mail is written to the log, nobody receives it. Review and approval emails go through Dot.Notify, but password resets use this mailer.' : ''),
+            $mailer.($production && $mailBad ? ': mail is written to the log, nobody receives it. Invitations, sign-in claim codes and activity emails (comments, reviews, access) all use this mailer; the claim page and Studio settings say email is not set up while it is.' : ''),
         );
 
         $broadcast = (string) config('broadcasting.default');

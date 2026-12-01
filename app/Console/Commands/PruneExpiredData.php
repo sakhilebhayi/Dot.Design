@@ -29,6 +29,8 @@ class PruneExpiredData extends Command
                 $q->where('revoked_at', '<', $cutoff)->orWhere('expires_at', '<', $cutoff);
             }),
             'image-request log' => DB::table('ai_generation_logs')->where('created_at', '<', now()->subDays(max(7, (int) ($retention['ai_image_logs_days'] ?? 90)))),
+            // EA-8 (review R1-04/R3-14): notifications are kept 180 days.
+            'notifications' => DB::table('notifications')->where('created_at', '<', now()->subDays(max(7, (int) ($retention['notifications_days'] ?? 180)))),
         ];
 
         foreach ($targets as $label => $query) {

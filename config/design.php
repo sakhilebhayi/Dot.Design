@@ -134,6 +134,7 @@ return [
         'dead_shares_days' => (int) env('DESIGN_RETENTION_DEAD_SHARES_DAYS', 90),
         // Prompts sent for the (mock) image generator.
         'ai_image_logs_days' => (int) env('DESIGN_RETENTION_AI_IMAGE_LOGS_DAYS', 90),
+        'notifications_days' => (int) env('DESIGN_RETENTION_NOTIFICATIONS_DAYS', 180),
     ],
 
 ];

@@ -223,26 +223,20 @@ class AssetStudioController extends StudioController
             $assetName = $asset->name;
             $ownerId = $asset->user_id;
 
-            // EA-4 F-05: the "is it placed anywhere?" check and the delete happen in one transaction, so a save that
-            // places the picture cannot slip in between (on SQLite the IMMEDIATE transaction holds off every writer).
-            $refusal = DB::transaction(function () use ($asset, $usage): ?string {
-                DesignAsset::withoutGlobalScopes()->whereKey($asset->id)->lockForUpdate()->value('id');
-                $placed = $usage->designsFor($asset->id);
-                $hidden = $asset->placementsIncludingHidden()['hidden'];
+            // EA-8 (review R2-01): the full usage scan runs with no lock held; only the short re-check of pages saved
+            // since then, and the delete, take the write lock (DesignAsset::deleteUnlessPlacedSince).
+            $since = now()->subSecond();
+            $placed = $usage->designsFor($asset->id);
+            $hidden = $asset->placementsIncludingHidden()['hidden'];
 
-                if ($placed !== [] || $hidden > 0) {
-                    $where = $placed !== [] ? $placed[0]['project'].', page '.$placed[0]['pages'][0] : 'a design in your workspace';
+            if ($placed !== [] || $hidden > 0) {
+                $where = $placed !== [] ? $placed[0]['project'].', page '.$placed[0]['pages'][0] : 'a design in your workspace';
 
-                    return "It is placed on {$where}. Remove it from the design first.";
-                }
+                return ['ok' => false, 'message' => "It is placed on {$where}. Remove it from the design first."];
+            }
 
-                $asset->delete();
-
-                return null;
-            });
-
-            if ($refusal !== null) {
-                return ['ok' => false, 'message' => $refusal];
+            if (! $asset->deleteUnlessPlacedSince($since)) {
+                return ['ok' => false, 'message' => 'It was placed on a design a moment ago. Remove it from the design first.'];
             }
 
             try {

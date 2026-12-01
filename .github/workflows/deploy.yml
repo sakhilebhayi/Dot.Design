@@ -45,12 +45,11 @@ name: Deploy to Production
 #                      assistant proposals (design:prune-ai-proposals, 03:30) and the retention prune
 #                      (design:prune-expired, 03:45). While DOT_CRON_ESSENTIAL_ONLY is on (owner order 2026-11-27) none
 #                      of these runs: none sends mail or notifications.
-#        queue:work --stop-when-empty --tries=3 --max-time=50  every minute, the
+#        queue:work --stop-when-empty --tries=3 --max-time=50  every 2 minutes, the
 #                      cPanel way (cron-driven, not a daemon), because QUEUE_CONNECTION=database. Queued work:
-#                      the Dot.Notify listener (App\Listeners\Integrations\SendDesignNotifications, only while
-#                      the integration is on) and App\Jobs\SendAnalyticsSnapshot. Everything uses the default
-#                      queue, so the worker needs no --queue argument. While those integrations are off the
-#                      worker simply finds nothing to do.
+#                      the email copy of activity notifications (App\Notifications\DesignNotice, EA-3), the
+#                      Dot.Notify listener (only while that integration is on) and App\Jobs\SendAnalyticsSnapshot.
+#                      Everything uses the default queue, so the worker needs no --queue argument.
 #   5. Smoke check from the runner, like a browser: / , /login and /up answer 200; the built assets, the
 #      self-hosted fonts and one file of every static folder answer 200 (proves the docroot serves them);
 #      /design/new redirects to the login; a bogus /s/<token> answers the neutral 404 with no cookie; the security

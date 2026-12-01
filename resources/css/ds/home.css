@@ -124,13 +124,14 @@
 @media (max-width: 53.75rem) { .lt-panel__stage { height: 19rem; } .lt-panel { scroll-margin-top: calc(var(--lt-bar-h) + var(--lt-space-3)); } }
 @media (max-width: 40rem) { .lt-facts > div { grid-template-columns: 7rem minmax(0, 1fr); } .lt-panel__acts .lt-btn, .lt-panel__acts .lt-arrive__link { min-height: 2.75rem; } }
 
-/* empty state: a registration mark on a blank sheet, honest about there being no design yet */
-.lt-empty { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--lt-space-5); align-items: center; padding: var(--lt-space-5) 0; border-top: 1px solid var(--lt-ink); border-bottom: 1px solid var(--lt-rule); animation: lt-home-rise 320ms var(--lt-ease) 120ms both; }
+/* empty state: a registration mark on a blank sheet, honest about there being no design yet. EA-8 (review R3-04): scoped
+   to Home's own [data-empty-state], or it overrode the generic <x-ds.empty> on 11 other pages (text in an 80px column). */
+.lt-empty[data-empty-state] { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--lt-space-5); align-items: center; padding: var(--lt-space-5) 0; border-top: 1px solid var(--lt-ink); border-bottom: 1px solid var(--lt-rule); animation: lt-home-rise 320ms var(--lt-ease) 120ms both; }
 .lt-empty__stage { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--lt-stage); }
-.lt-empty h3 { font-family: var(--lt-font-display); font-size: var(--lt-text-xl); font-weight: 600; letter-spacing: var(--dot-text-h2-ls); }
-.lt-empty p { margin-top: var(--lt-space-1); color: var(--lt-ink-2); max-width: 46ch; }
-.lt-empty p a { color: var(--lt-accent); text-decoration: underline; text-underline-offset: 0.2em; }
-@media (max-width: 40rem) { .lt-empty { grid-template-columns: 5rem minmax(0, 1fr); } }
+.lt-empty[data-empty-state] h3 { font-family: var(--lt-font-display); font-size: var(--lt-text-xl); font-weight: 600; letter-spacing: var(--dot-text-h2-ls); }
+.lt-empty[data-empty-state] p { margin-top: var(--lt-space-1); color: var(--lt-ink-2); max-width: 46ch; }
+.lt-empty[data-empty-state] p a { color: var(--lt-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 40rem) { .lt-empty[data-empty-state] { grid-template-columns: 5rem minmax(0, 1fr); } }
 
 /* lower band: brand, recent assets */
 .lt-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lt-space-6); margin-top: var(--lt-space-7); padding-top: var(--lt-space-6); border-top: 1px solid var(--lt-rule); align-items: start; }

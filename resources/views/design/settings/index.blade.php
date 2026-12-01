@@ -41,6 +41,10 @@
         </div>
     </div>
     <p class="br-prefs__status lt-small" role="status" aria-live="polite" data-pref-status>Changes are saved as you make them.</p>
+    @unless (\App\Support\MailDelivery::works())
+        {{-- EA-8 (review R3-03): the email switch must not promise what the server cannot do. --}}
+        <x-ds.status-line kind="warn" style="margin-top: var(--lt-space-3);">Email is not set up on this server yet, so no activity email can be sent. Everything still appears under the bell.</x-ds.status-line>
+    @endunless
     @if (\Illuminate\Support\Facades\Route::has('design.integrations.index'))
         <p class="lt-small" style="margin-top: var(--lt-space-6);">Looking for what Dot.Design is connected to? <a href="{{ route('design.integrations.index') }}">See connections to other Dot platforms</a>.</p>
     @endif

@@ -3,6 +3,7 @@
 namespace App\Services\Design;
 
 use App\Events\DesignCanvasSaved;
+use App\Models\DesignAsset;
 use App\Models\DesignCanvas;
 use App\Models\DesignProject;
 use App\Models\User;
@@ -67,6 +68,16 @@ class PageStore
             }
 
             // The state about to be replaced is what an automatic snapshot keeps.
+            // EA-8 (review R2-02): the pictures were checked before this transaction; one may have been deleted since.
+            // Inside the transaction (on SQLite it holds the write lock) every picture placed must still exist.
+            if (array_key_exists('elements', $values) || array_key_exists('background', $values)) {
+                $ids = $this->assets->idsOn((array) ($values['elements'] ?? []), $values['background'] ?? null);
+
+                if ($ids !== [] && DesignAsset::withoutGlobalScopes()->whereIn('id', $ids)->count() < count($ids)) {
+                    throw new DocumentRejected('A picture on this page was deleted a moment ago. Choose another picture and save again.', ['elements' => ['A picture on this page no longer exists.']]);
+                }
+            }
+
             $this->versions->maybeAutoSnapshot($project, $actor);
 
             $write = $this->storageValues($values) + ['revision' => $revision + 1, 'updated_at' => now()];
@@ -187,6 +198,10 @@ class PageStore
             if (DesignCanvas::where('design_project_id', $project->id)->count() <= 1) {
                 throw new PageLimitReached('A project needs at least one page, so the last page cannot be deleted.');
             }
+
+            // EA-8 (review R2-04): like restore, AI apply and template swap, deleting a page takes a checkpoint first,
+            // so the page can be got back from History even if it was edited inside the automatic-snapshot window.
+            $this->versions->checkpoint($project, $actor, 'Before deleting page '.(int) $page->page_number.($page->name ? ' "'.mb_substr((string) $page->name, 0, 40).'"' : ''));
 
             $page->delete();
             $this->order->apply($project, []);

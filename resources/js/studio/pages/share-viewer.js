@@ -56,6 +56,8 @@ function boot() {
 
     const body = document.body;
     const fonts = readJsonAttr(body, 'data-fonts', []);
+    // EA-8 (review R3-01): the library icons this design uses, as the editor has them (else they draw as stars).
+    const icons = readJsonAttr(body, 'data-icons', {});
     const assets = Object.values(doc.assets || {});
     const pages = doc.pages.map((p) => ({
         id: p.id, name: p.name, width: p.width, height: p.height, background: p.background, elements: p.elements, duration_ms: p.duration_ms, transition: p.transition,
@@ -67,7 +69,7 @@ function boot() {
 
     let viewer;
     try {
-        viewer = createViewer({ root: stage, pages, assets, fonts: { manifest: fonts } });
+        viewer = createViewer({ root: stage, pages, assets, icons, fonts: { manifest: fonts } });
     } catch (e) {
         interactive.hidden = true; // the server-drawn pages are still there
         document.documentElement.classList.remove('js');

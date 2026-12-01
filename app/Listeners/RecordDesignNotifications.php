@@ -89,7 +89,7 @@ class RecordDesignNotifications implements ShouldHandleEventsAfterCommit
                     continue;
                 }
 
-                $user->notify(new DesignNotice($kind, (int) $project->id, $name, (string) $actor->name, $path, $decision));
+                $user->notify(new DesignNotice($kind, (int) $project->id, $name, (string) $actor->name, $path, $decision, (int) $actor->id));
             }
         } catch (Throwable $e) {
             report($e);
