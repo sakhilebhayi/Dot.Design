@@ -30,8 +30,12 @@ class SyncTeamsFromInfoDot
 {
     /**
      * @param  array<string, mixed>  $identity  the redeem response
+     * @param  bool  $followActive  what belongs to a sign-in: the company InfoDot says is active becomes the current
+     *                              team, and a person on a company without the platform is moved off it (R-81: false
+     *                              when the same rules are applied during a session, where the person stays where
+     *                              they are working)
      */
-    public function __invoke(User $user, array $identity): void
+    public function __invoke(User $user, array $identity, bool $followActive = true): void
     {
         $named = collect($identity['teams'] ?? [])
             ->filter(fn ($t) => is_array($t) && filled($t['uuid'] ?? null) && ! ($t['personal'] ?? false))
@@ -40,7 +44,7 @@ class SyncTeamsFromInfoDot
         $listed = $named->filter(fn ($t) => self::admits($t));
         $withheld = $named->keys()->diff($listed->keys())->map(fn ($uuid) => (string) $uuid)->all();
 
-        DB::transaction(function () use ($user, $listed, $named, $withheld, $identity) {
+        DB::transaction(function () use ($user, $listed, $named, $withheld, $identity, $followActive) {
             foreach ($listed as $uuid => $info) {
                 $this->apply($user, (string) $uuid, $info);
                 $this->forgetCachedTeams($user);
@@ -49,6 +53,10 @@ class SyncTeamsFromInfoDot
             // Membership follows what InfoDot LISTS, entitled or not: a company without the platform is left alone, not revoked.
             $this->revoke($user, $named->keys()->map(fn ($uuid) => (string) $uuid)->all());
             $this->forgetCachedTeams($user);
+
+            if (! $followActive) {
+                return;
+            }
 
             $active = $identity['current_team_uuid'] ?? null;
             $team = $active && $listed->has($active) ? Team::where('infodot_team_uuid', $active)->first() : null;

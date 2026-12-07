@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsurePlatformOperator;
+use App\Http\Middleware\FollowBusinessContext;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'operator' => EnsurePlatformOperator::class,
         ]);
+
+        // R-81: a signed-in person's companies follow InfoDot during the session (off unless DOTCONNECT_ENABLED; it does
+        // nothing for a guest). At the end of the web group, so it runs after the session has started and before every
+        // route's own middleware: EnsureCompanyEntitled (routes/web.php) then reads a workspace the person still has,
+        // and Jetstream's account pages and Livewire's update endpoint, which are outside that route group, follow too.
+        $middleware->web(append: [FollowBusinessContext::class]);
 
         // Global, so the health check, error pages, Livewire requests and /csp-report carry the headers too.
         $middleware->append(SecurityHeaders::class);
