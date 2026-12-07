@@ -41,7 +41,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 ## Routes
 
 <!-- BEGIN GENERATED: routes -->
-171 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
+176 routes, generated from `php artisan route:list --json` by `php scripts/ops/generate-docs.php`. Framework routes (Livewire, Sanctum, two-factor, the signed local-disk route) are left out. "signed in" means the session guard plus a verified email; every JSON route answers JSON errors (`App\Http\Middleware\JsonApi`).
 
 #### Projects, pages, history, sharing, review
 
@@ -103,6 +103,11 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | Method | Path | Route name | Access | Limit | Controller |
 |---|---|---|---|---|---|
 | GET | `/` | `` | public |  | `Closure` |
+| POST | `/api/connect/v1/events` | `dotconnect.events` | public | `throttle:dotconnect` | `Dot\Connect\Http\Controllers\EventsController` |
+| GET | `/api/connect/v1/health` | `dotconnect.health` | public | `throttle:dotconnect` | `Dot\Connect\Http\Controllers\StandardController@health` |
+| GET | `/api/connect/v1/open` | `dotconnect.open` | public | `throttle:dotconnect` | `Dot\Connect\Http\Controllers\StandardController@open` |
+| GET | `/api/connect/v1/records` | `dotconnect.records` | public | `throttle:dotconnect` | `Dot\Connect\Http\Controllers\StandardController@records` |
+| GET | `/api/connect/v1/summary` | `dotconnect.summary` | public | `throttle:dotconnect` | `Dot\Connect\Http\Controllers\StandardController@summary` |
 | GET | `/api/user` | `` | signed in |  | `Closure` |
 | GET | `/auth/ecosystem` | `` | public |  | `Auth\EcosystemAuthController@legacy` |
 | POST | `/auth/ecosystem` | `ecosystem.auth` | public | `throttle:10,1` | `Auth\EcosystemAuthController@handle` |

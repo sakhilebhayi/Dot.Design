@@ -23,7 +23,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 ## Tables
 
 <!-- BEGIN GENERATED: schema -->
-32 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
+33 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
 
 - **`ai_generation_logs`**: id integer, user_id integer, design_project_id integer?, prompt text, result_url varchar?, provider varchar, tokens_used integer?, created_at timestamp?, updated_at timestamp?
   - indexes: (created_at); (user_id)
@@ -89,6 +89,8 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`design_versions`**: id integer, design_project_id integer, user_id integer?, kind varchar, label varchar?, pages text, bytes integer, created_at timestamp
   - indexes: (design_project_id, created_at); (design_project_id, kind, created_at); (user_id)
   - foreign keys: design_project_id -> design_projects.id on delete cascade; user_id -> users.id on delete set null
+- **`dotconnect_events`**: id integer, event_id varchar, type varchar, stream varchar, sequence integer, applied boolean, received_at timestamp
+  - indexes: (stream, sequence); unique (event_id)
 - **`dotsso_claims`**: id integer, claim_id varchar, user_key varchar, email varchar, sub varchar, code_hash varchar, attempts integer, expires_at timestamp, consumed_at timestamp?, created_at timestamp?, updated_at timestamp?
   - indexes: (email); unique (claim_id)
 - **`dotsso_revocations`**: id integer, sub varchar, revoked_at_ms integer, created_at timestamp?, updated_at timestamp?
