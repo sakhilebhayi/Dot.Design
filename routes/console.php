@@ -25,3 +25,5 @@ Schedule::command('design:prune-ai-proposals')->dailyAt('03:30')->withoutOverlap
 
 // Retention (docs/R45_PRIVACY.md): audit trail, export log, dead share links, image-request log.
 Schedule::command('design:prune-expired')->dailyAt('03:45')->withoutOverlapping();
+// Digital office, O5: pending reviews and open comments, sent to each company's InfoDot office every hour.
+Schedule::command('design:report-activity')->hourlyAt(33)->withoutOverlapping(30)->onOneServer();
