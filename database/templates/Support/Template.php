@@ -27,7 +27,7 @@ final class Template
     }
 
     /**
-     * @param  array{slot_labels?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
+     * @param  array{standard?:array<string,mixed>,slot_labels?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
      */
     public static function start(array $meta): self
     {
@@ -36,9 +36,35 @@ final class Template
         unset($meta['margin'], $meta['slot_labels']);
         $meta['__labels'] = $labels;
         $meta += ['objectives' => ['awareness'], 'status' => 'published'];
+        $meta['standard'] = self::standard($meta['status'], $meta['standard'] ?? []);
         Vocab::check($meta);
 
         return new self($meta, $margin);
+    }
+
+    /**
+     * The template standard (connected template library T1), the same shape as Dot.Sheet's and Dot.Forms'. A definition
+     * names only what differs: the processes it serves, a jurisdiction, a notice. Every curated design shows example words
+     * and pictures that the business replaces, so sample_data is true.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private static function standard(string $status, array $overrides): array
+    {
+        return array_merge([
+            'version' => '1.0',
+            'status' => $status,
+            'owner' => 'InfoDot library',
+            'reviewed_on' => '2026-12-13',
+            'review_due_on' => '2027-12-13',
+            'jurisdiction' => 'any',
+            'qa_status' => 'tested',
+            'processes' => [],
+            'stages' => [],
+            'notice' => null,
+            'sample_data' => true,
+        ], $overrides);
     }
 
     public function palette(Palette $p): self

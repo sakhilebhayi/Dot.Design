@@ -395,11 +395,13 @@ function start() {
         const facts = h('dl', { class: 'cf-facts' },
             h('div', {}, h('dt', { text: 'Size' }), h('dd', { text: t.format ? `${t.format.label}, ${t.format.size_label}` : `${t.width} x ${t.height} px` })),
             h('div', {}, h('dt', { text: 'Pages' }), h('dd', { text: String(t.page_count || 1) })),
-            t.platforms && t.platforms.length ? h('div', {}, h('dt', { text: 'Fits' }), h('dd', { text: t.platforms.map((p) => boot.platforms[p] || p).join(', ') })) : null);
+            t.platforms && t.platforms.length ? h('div', {}, h('dt', { text: 'Fits' }), h('dd', { text: t.platforms.map((p) => boot.platforms[p] || p).join(', ') })) : null,
+            t.standard && t.standard.jurisdiction === 'ZA' ? h('div', {}, h('dt', { text: 'Made for' }), h('dd', { text: 'South Africa' })) : null);
+        const notice = t.standard && t.standard.notice ? h('p', { class: 'lt-small', text: t.standard.notice }) : null;
 
         clear(detailHost).append(h('div', { class: 'cf-detail__grid' },
             h('div', { class: 'cf-detail__preview' }, h('div', { class: 'cf-detail__stage' }, stage), note, thumbs),
-            h('div', { class: 'cf-detail__side' }, t.description ? h('p', { class: 'cf-detail__desc', text: t.description }) : null, facts,
+            h('div', { class: 'cf-detail__side' }, t.description ? h('p', { class: 'cf-detail__desc', text: t.description }) : null, notice, facts,
                 h('div', {}, h('h3', { class: 'lt-h3', text: 'What you can change' }), slotChips), form)));
         paintMain();
         if (state.business_name || Object.values(state.values).some(Boolean)) refill();

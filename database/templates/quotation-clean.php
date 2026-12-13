@@ -15,6 +15,7 @@ $t = Template::start([
     'category' => 'commercial', 'kind' => 'quotation',
     'industries' => ['professional', 'construction'], 'purposes' => ['stationery', 'document'], 'objectives' => ['sales', 'trust'],
     'styles' => ['clean', 'corporate'], 'platforms' => ['print', 'pdf', 'email'], 'format_key' => 'a4-portrait', 'margin' => 46, 'popularity' => 89,
+    'standard' => ['jurisdiction' => 'ZA', 'processes' => ['writing-and-sending-a-quote'], 'stages' => ['start']],
 ])->palette(new Palette('#ffffff', '#16202e', '#1f6fd0', '#eef3fa', '#5a6678'))->type(new TypePair('dm-sans', 'inter', 700, 400));
 
 $p = $t->page();

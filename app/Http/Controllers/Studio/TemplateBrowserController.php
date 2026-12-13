@@ -24,7 +24,8 @@ class TemplateBrowserController extends Controller
             return app()->call([$json, 'index']);
         }
 
-        return $this->page($request, $start, $kits, $templates, $request->query('open'));
+        // ?template= is the name an InfoDot process step uses (as in Docs, Sheet and Forms); ?open= is the browser's own.
+        return $this->page($request, $start, $kits, $templates, $request->query('open') ?? $request->query('template'));
     }
 
     /** A template's own address opens the browser with its detail dialog showing. */

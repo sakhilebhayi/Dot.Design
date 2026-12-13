@@ -126,6 +126,8 @@ class TemplateImporter
                 'slots' => $definition['slots'],
                 'page_count' => count($definition['pages']),
                 'popularity' => $definition['popularity'] ?? 50,
+                // Status and version have their own columns; the standard keeps the rest.
+                'standard' => is_array($definition['standard'] ?? null) ? array_diff_key($definition['standard'], ['status' => true, 'version' => true]) : null,
             ];
             $hash = sha1((string) json_encode($row));
 
