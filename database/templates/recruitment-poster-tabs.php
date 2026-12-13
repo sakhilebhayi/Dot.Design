@@ -21,6 +21,11 @@ $t = Template::start([
         'subheadline' => 'Job title', 'time' => 'Hours and place', 'description' => 'What the job asks for',
         'date' => 'Closing date', 'cta' => 'How to apply',
     ],
+    'slot_help' => [
+        'subheadline' => 'The job, as you would say it to someone at the counter.', 'time' => 'Full or part time, the days, and where the work is.',
+        'description' => 'Three or four things the person needs, one per line.', 'date' => 'The last day you will take applications.',
+        'cta' => 'What to send and where, or whether to bring it in.',
+    ],
     'standard' => ['processes' => ['writing-a-job-description-and-advert'], 'stages' => ['manage']],
 ])->palette(new Palette('#f4efe4', '#151515', '#1f45c9', '#ffffff', '#c9c0ae'))->type(new TypePair('archivo-black', 'inter', 400, 400));
 
@@ -48,8 +53,9 @@ $p->text("• Matric, and a year in retail\n• Friendly and patient with custom
 $p->photo($m + $col + 30, 600, $cw - $col - 30 - 14, 250, 'photo_1', 'offset', ['name' => 'Team picture']);
 
 // When to apply by, and how.
-$p->text('Apply by Friday 30 January', $m, 884, $cw, ['font' => 'head', 'size' => 36, 'lh' => 1.1, 'color' => 'accent', 'role' => 'subhead', 'bind' => 'date', 'name' => 'Closing date']);
-$p->text('Send your CV and a short note about yourself, or bring it to the shop.', $m, 932, $cw, ['size' => 20, 'role' => 'body', 'bind' => 'cta', 'name' => 'How to apply']);
+$p->text('Apply by', $m, 872, $cw, ['size' => 16, 'weight' => 700, 'ls' => 0.12, 'case' => 'upper', 'role' => 'body', 'name' => 'Apply by']);
+$p->text('Friday 30 January', $m, 894, $cw, ['font' => 'head', 'size' => 34, 'lh' => 1.1, 'color' => 'accent', 'role' => 'subhead', 'bind' => 'date', 'name' => 'Closing date']);
+$p->text('Send your CV and a short note about yourself, or bring it to the shop.', $m, 942, $cw, ['size' => 20, 'role' => 'body', 'bind' => 'cta', 'name' => 'How to apply']);
 $p->contactRow([['mail', Sample::EMAIL, 'email', 'email'], ['phone', Sample::PHONE, 'phone', 'phone']], $m, 994, $cw, 19, 'ink', 'accent');
 
 // Tear-off tabs: a cut line, then the number repeated across the bottom.

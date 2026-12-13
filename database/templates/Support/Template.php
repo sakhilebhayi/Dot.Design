@@ -27,14 +27,16 @@ final class Template
     }
 
     /**
-     * @param  array{standard?:array<string,mixed>,slot_labels?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
+     * @param  array{standard?:array<string,mixed>,slot_labels?:array<string,string>,slot_help?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
      */
     public static function start(array $meta): self
     {
         $margin = $meta['margin'] ?? null;
         $labels = $meta['slot_labels'] ?? [];
-        unset($meta['margin'], $meta['slot_labels']);
+        $help = $meta['slot_help'] ?? [];
+        unset($meta['margin'], $meta['slot_labels'], $meta['slot_help']);
         $meta['__labels'] = $labels;
+        $meta['__help'] = $help;
         $meta += ['objectives' => ['awareness'], 'status' => 'published'];
         $meta['standard'] = self::standard($meta['status'], $meta['standard'] ?? []);
         Vocab::check($meta);
@@ -114,7 +116,7 @@ final class Template
                     $isImage = in_array($key, Sample::IMAGE_SLOTS, true);
                     $slots[$key] = [
                         'key' => $key, 'label' => $this->meta['__labels'][$key] ?? Sample::SLOT_LABELS[$key] ?? $key, 'type' => $isImage ? 'image' : 'text',
-                        'help' => Sample::SLOT_HELP[$key] ?? '',
+                        'help' => $this->meta['__help'][$key] ?? Sample::SLOT_HELP[$key] ?? '',
                     ] + ($isImage ? [] : ['default' => $e['text'] ?? '']);
                 }
                 if (isset($e['children'])) {
@@ -127,7 +129,7 @@ final class Template
         }
 
         $meta = $this->meta;
-        unset($meta['__labels']);
+        unset($meta['__labels'], $meta['__help']);
 
         return $meta + [
             'width' => $this->w, 'height' => $this->h, 'pages' => $pages, 'slots' => array_values($slots),

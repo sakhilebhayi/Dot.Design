@@ -78,6 +78,31 @@ class TemplateStandardTest extends TestCase
         $this->assertSame('ZA', DesignTemplate::withoutGlobalScopes()->where('slug', 'quotation-clean')->firstOrFail()->standard()['jurisdiction']);
     }
 
+    public function test_reseeding_a_live_template_from_before_the_standard_adds_it_and_bumps_the_version_once(): void
+    {
+        $importer = app(TemplateImporter::class);
+        $importer->import($this->library());
+        $quote = DesignTemplate::withoutGlobalScopes()->where('slug', 'quotation-clean')->firstOrFail();
+        // As production holds it today: no standard, and the hash from before the column existed.
+        $quote->forceFill(['standard' => null, 'content_hash' => sha1('before the standard'), 'version' => 3, 'uses' => 12])->save();
+
+        $report = $importer->import($this->library());
+        $this->assertContains('quotation-clean', $report['updated']);
+        $quote = $quote->fresh();
+        $this->assertSame('ZA', $quote->standard()['jurisdiction']);
+        $this->assertSame(4, $quote->version);
+        $this->assertSame(12, $quote->uses, 'usage is kept');
+
+        $this->assertContains('quotation-clean', $importer->import($this->library())['unchanged'], 'a second seed changes nothing');
+    }
+
+    public function test_the_poster_gives_its_relabelled_slots_their_own_help(): void
+    {
+        $slots = collect(collect($this->library())->firstWhere('slug', 'recruitment-poster-tabs')['slots'])->keyBy('key');
+        $this->assertSame('The last day you will take applications.', $slots['date']['help']);
+        $this->assertSame('The name of your business, as customers know it.', $slots['business_name']['help'], 'unrelabelled slots keep the library help');
+    }
+
     public function test_a_saved_template_has_no_standard(): void
     {
         $this->seedFixtureTemplates();
