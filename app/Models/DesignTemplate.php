@@ -24,10 +24,17 @@ class DesignTemplate extends Model
 
     public const CATEGORIES = ['marketing', 'social', 'identity', 'commercial', 'document'];
 
+    /** What the template standard (T1) holds, in order; the same shape as Dot.Sheet's and Dot.Forms'. */
+    public const STANDARD = ['version', 'status', 'owner', 'reviewed_on', 'review_due_on', 'jurisdiction', 'qa_status', 'processes', 'stages', 'notice', 'sample_data'];
+
+    public const JURISDICTIONS = ['ZA' => 'South Africa', 'any' => 'Any country'];
+
+    public const STAGES = ['start', 'manage', 'grow'];
+
     protected $fillable = [
         'slug', 'name', 'description', 'source', 'team_id', 'user_id', 'status', 'category', 'kind',
         'industries', 'purposes', 'styles', 'platforms', 'objectives', 'format_key', 'width', 'height',
-        'pages', 'slots', 'page_count', 'popularity', 'uses', 'version', 'content_hash', 'published_at',
+        'pages', 'slots', 'page_count', 'popularity', 'uses', 'version', 'content_hash', 'standard', 'published_at',
     ];
 
     protected $casts = [
@@ -38,6 +45,7 @@ class DesignTemplate extends Model
         'objectives' => 'array',
         'pages' => 'array',
         'slots' => 'array',
+        'standard' => 'array',
         'width' => 'integer',
         'height' => 'integer',
         'popularity' => 'integer',
@@ -95,5 +103,22 @@ class DesignTemplate extends Model
     public function slotList(): array
     {
         return array_values((array) $this->slots);
+    }
+
+    /**
+     * The template standard, with status and version read from their own columns so they are never stored twice. Null for
+     * a saved team or personal template, which has no standard.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function standard(): ?array
+    {
+        if (! is_array($this->standard)) {
+            return null;
+        }
+
+        $standard = ['version' => $this->version.'.0', 'status' => $this->status] + $this->standard;
+
+        return array_merge(array_flip(self::STANDARD), array_intersect_key($standard, array_flip(self::STANDARD)));
     }
 }

@@ -54,6 +54,7 @@ return [
     'promo-poster-elegant' => ['promotional poster'],
     'proposal-document-clean' => ['multi-page document'],
     'quotation-clean' => ['quotation'],
+    'recruitment-poster-tabs' => ['recruitment poster', 'promotional poster'],
     'report-corporate' => ['report'],
     'sale-ad-bold' => ['sale advertisement', 'facebook post'],
     'sale-ad-clean' => ['sale advertisement'],

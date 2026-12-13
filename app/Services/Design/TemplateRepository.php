@@ -20,7 +20,7 @@ class TemplateRepository
     private const LIST_COLUMNS = [
         'id', 'slug', 'name', 'description', 'source', 'team_id', 'user_id', 'status', 'category', 'kind',
         'industries', 'purposes', 'styles', 'platforms', 'objectives', 'format_key', 'width', 'height',
-        'slots', 'page_count', 'popularity', 'uses', 'version', 'published_at', 'created_at', 'updated_at',
+        'slots', 'page_count', 'popularity', 'uses', 'version', 'standard', 'published_at', 'created_at', 'updated_at',
     ];
 
     public const SORTS = ['popular', 'newest', 'name'];
@@ -169,6 +169,7 @@ class TemplateRepository
             'popularity' => $template->popularity,
             'uses' => $template->uses,
             'version' => $template->version,
+            'standard' => $template->standard(),
         ];
     }
 

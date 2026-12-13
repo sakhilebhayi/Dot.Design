@@ -27,18 +27,46 @@ final class Template
     }
 
     /**
-     * @param  array{slot_labels?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
+     * @param  array{standard?:array<string,mixed>,slot_labels?:array<string,string>,slot_help?:array<string,string>,slug:string,name:string,description:string,category:string,kind:string,industries:array,purposes:array,styles:array,platforms:array,format_key:string,popularity?:int,margin?:float}  $meta
      */
     public static function start(array $meta): self
     {
         $margin = $meta['margin'] ?? null;
         $labels = $meta['slot_labels'] ?? [];
-        unset($meta['margin'], $meta['slot_labels']);
+        $help = $meta['slot_help'] ?? [];
+        unset($meta['margin'], $meta['slot_labels'], $meta['slot_help']);
         $meta['__labels'] = $labels;
+        $meta['__help'] = $help;
         $meta += ['objectives' => ['awareness'], 'status' => 'published'];
+        $meta['standard'] = self::standard($meta['status'], $meta['standard'] ?? []);
         Vocab::check($meta);
 
         return new self($meta, $margin);
+    }
+
+    /**
+     * The template standard (connected template library T1), the same shape as Dot.Sheet's and Dot.Forms'. A definition
+     * names only what differs: the processes it serves, a jurisdiction, a notice. Every curated design shows example words
+     * and pictures that the business replaces, so sample_data is true.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private static function standard(string $status, array $overrides): array
+    {
+        return array_merge([
+            'version' => '1.0',
+            'status' => $status,
+            'owner' => 'InfoDot library',
+            'reviewed_on' => '2026-12-13',
+            'review_due_on' => '2027-12-13',
+            'jurisdiction' => 'any',
+            'qa_status' => 'tested',
+            'processes' => [],
+            'stages' => [],
+            'notice' => null,
+            'sample_data' => true,
+        ], $overrides);
     }
 
     public function palette(Palette $p): self
@@ -88,7 +116,7 @@ final class Template
                     $isImage = in_array($key, Sample::IMAGE_SLOTS, true);
                     $slots[$key] = [
                         'key' => $key, 'label' => $this->meta['__labels'][$key] ?? Sample::SLOT_LABELS[$key] ?? $key, 'type' => $isImage ? 'image' : 'text',
-                        'help' => Sample::SLOT_HELP[$key] ?? '',
+                        'help' => $this->meta['__help'][$key] ?? Sample::SLOT_HELP[$key] ?? '',
                     ] + ($isImage ? [] : ['default' => $e['text'] ?? '']);
                 }
                 if (isset($e['children'])) {
@@ -101,7 +129,7 @@ final class Template
         }
 
         $meta = $this->meta;
-        unset($meta['__labels']);
+        unset($meta['__labels'], $meta['__help']);
 
         return $meta + [
             'width' => $this->w, 'height' => $this->h, 'pages' => $pages, 'slots' => array_values($slots),

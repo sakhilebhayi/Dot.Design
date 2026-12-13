@@ -2,6 +2,8 @@
 
 namespace App\Services\Design;
 
+use App\Models\DesignTemplate;
+
 /**
  * Strict validation of a template definition and its pages against the document schema.
  *
@@ -83,6 +85,10 @@ class TemplateChecker
 
         if (isset($definition['status']) && ! in_array($definition['status'], ['draft', 'published', 'retired'], true)) {
             $this->fail('status', 'must be draft, published or retired');
+        }
+
+        if (array_key_exists('standard', $definition)) {
+            $this->checkStandard($definition['standard'], $definition['status'] ?? 'published');
         }
 
         if (isset($definition['popularity']) && (! is_int($definition['popularity']) || $definition['popularity'] < 0 || $definition['popularity'] > 100)) {
@@ -727,5 +733,57 @@ class TemplateChecker
     private function fail(string $path, string $message): void
     {
         $this->errors[] = "$path $message";
+    }
+
+    /** The template standard (T1): every key in order, the status matching the template's own, and values the platforms share. */
+    private function checkStandard(mixed $standard, mixed $status): void
+    {
+        if (! is_array($standard) || array_keys($standard) !== DesignTemplate::STANDARD) {
+            $this->fail('standard', 'must hold '.implode(', ', DesignTemplate::STANDARD).', in that order');
+
+            return;
+        }
+
+        if (! is_string($standard['version']) || ! preg_match('/^\d+\.\d+$/', $standard['version'])) {
+            $this->fail('standard.version', 'must look like 1.0');
+        }
+        if ($standard['status'] !== $status) {
+            $this->fail('standard.status', "must match the template's status");
+        }
+        if (! is_string($standard['owner']) || trim($standard['owner']) === '') {
+            $this->fail('standard.owner', 'must name who looks after the template');
+        }
+        foreach (['reviewed_on', 'review_due_on'] as $date) {
+            if (! is_string($standard[$date]) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $standard[$date])) {
+                $this->fail("standard.$date", 'must be a date such as 2026-12-13');
+            }
+        }
+        if (is_string($standard['reviewed_on']) && is_string($standard['review_due_on']) && $standard['review_due_on'] <= $standard['reviewed_on']) {
+            $this->fail('standard.review_due_on', 'must come after reviewed_on');
+        }
+        if (! is_string($standard['jurisdiction']) || ! array_key_exists($standard['jurisdiction'], DesignTemplate::JURISDICTIONS)) {
+            $this->fail('standard.jurisdiction', 'must be one of '.implode(', ', array_keys(DesignTemplate::JURISDICTIONS)));
+        }
+        if (! is_string($standard['qa_status']) || trim($standard['qa_status']) === '') {
+            $this->fail('standard.qa_status', 'must say how the template was checked');
+        }
+        if (! is_array($standard['processes']) || ! array_is_list($standard['processes'])) {
+            $this->fail('standard.processes', 'must be a list of InfoDot process slugs');
+        } else {
+            foreach ($standard['processes'] as $process) {
+                if (! is_string($process) || ! preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $process)) {
+                    $this->fail('standard.processes', 'must hold process slugs such as handling-a-customer-complaint');
+                }
+            }
+        }
+        if (! is_array($standard['stages']) || array_diff($standard['stages'], DesignTemplate::STAGES) !== []) {
+            $this->fail('standard.stages', 'must use only '.implode(', ', DesignTemplate::STAGES));
+        }
+        if ($standard['notice'] !== null && (! is_string($standard['notice']) || trim($standard['notice']) === '')) {
+            $this->fail('standard.notice', 'must be null or a short sentence');
+        }
+        if (! is_bool($standard['sample_data'])) {
+            $this->fail('standard.sample_data', 'must be true or false');
+        }
     }
 }

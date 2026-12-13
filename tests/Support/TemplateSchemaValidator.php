@@ -51,7 +51,7 @@ final class TemplateSchemaValidator
     {
         $this->errors = [];
         $ctx = $t['slug'] ?? 'template';
-        $allowed = ['slug', 'name', 'description', 'category', 'kind', 'industries', 'purposes', 'objectives', 'styles', 'platforms', 'format_key', 'width', 'height', 'pages', 'slots', 'popularity', 'status'];
+        $allowed = ['slug', 'name', 'description', 'category', 'kind', 'industries', 'purposes', 'objectives', 'styles', 'platforms', 'format_key', 'width', 'height', 'pages', 'slots', 'popularity', 'status', 'standard'];
         $this->noExtra($t, $allowed, $ctx);
         foreach ($allowed as $k) {
             if (! array_key_exists($k, $t)) {
