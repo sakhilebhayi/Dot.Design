@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'label-product-earthy', 'name' => 'Product label',
     'description' => 'A 100 by 70 mm label for jars, bottles, boxes and bags: product name, a short line, a made-by credit and space for batch details. Check the legal information you must show for your product type.',
     'category' => 'commercial', 'kind' => 'label',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['food', 'agriculture', 'beauty', 'retail'], 'purposes' => ['stationery', 'product'], 'objectives' => ['awareness'],
     'styles' => ['earthy'], 'platforms' => ['print'], 'format_key' => 'label-100x70', 'margin' => 16, 'popularity' => 84,
 ])->palette(new Palette('#f1e9d8', '#2b2a22', '#3d5a3a', '#e0d4ba', '#f1e9d8'))->type(new TypePair('fraunces', 'inter', 600, 400));

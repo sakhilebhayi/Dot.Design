@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'voucher-gift-dl', 'name' => 'Gift voucher',
     'description' => 'A landscape gift voucher with a big value, lines for the recipient and giver and a validity note. Print it, or send it as an image. Check your own terms before you use the wording.',
     'category' => 'commercial', 'kind' => 'voucher',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['beauty', 'food', 'retail', 'fitness'], 'purposes' => ['sale'], 'objectives' => ['sales'],
     'styles' => ['bold', 'playful'], 'platforms' => ['print', 'whatsapp', 'email'], 'format_key' => 'voucher-dl', 'margin' => 26, 'popularity' => 88,
 ])->palette(new Palette('#b4232a', '#ffffff', '#ffd23f', '#8f1a20', '#ffffff'))->type(new TypePair('archivo-black', 'inter', 400, 600));

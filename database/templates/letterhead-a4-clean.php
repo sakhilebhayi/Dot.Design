@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'letterhead-a4-clean', 'name' => 'Letterhead',
     'description' => 'An A4 letterhead with your logo and name at the top, a ruled contact footer and plenty of room to write. Replace the sample letter with your own words, or delete it and print on blank letterhead.',
     'category' => 'identity', 'kind' => 'letterhead',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'education', 'health'], 'purposes' => ['stationery'], 'objectives' => ['trust'],
     'styles' => ['clean', 'corporate'], 'platforms' => ['print', 'pdf'], 'format_key' => 'letterhead-a4', 'margin' => 52, 'popularity' => 87,
 ])->palette(new Palette('#ffffff', '#1a2433', '#1f6fd0', '#eaf1fa', '#5a6678'))->type(new TypePair('dm-sans', 'inter', 700, 400));

@@ -129,6 +129,37 @@ class TemplateRepository
         return new Collection($recent);
     }
 
+    /**
+     * "For your business" (T5): curated templates tagged with an InfoDot journey stage, the ones made for that stage alone
+     * first, then the most popular, one of each kind so the row is not four flyers.
+     *
+     * @return Collection<int, DesignTemplate>
+     */
+    public function forStage(string $stage, User $user, int $limit = 4): Collection
+    {
+        if (! in_array($stage, DesignTemplate::STAGES, true)) {
+            return new Collection;
+        }
+
+        $candidates = [];
+        foreach ($this->visibleTo($user)->where('source', 'curated')->where('status', 'published')->select(self::LIST_COLUMNS)->get() as $template) {
+            $stages = (array) (((array) ($template instanceof DesignTemplate ? $template->standard : []))['stages'] ?? []);
+            if ($template instanceof DesignTemplate && in_array($stage, $stages, true)) {
+                $candidates[] = [count($stages), $template];
+            }
+        }
+        usort($candidates, fn (array $a, array $b): int => [$a[0], $b[1]->popularity, (string) $a[1]->slug] <=> [$b[0], $a[1]->popularity, (string) $b[1]->slug]);
+
+        $picked = [];
+        foreach ($candidates as [, $template]) {
+            if (count($picked) < $limit && ! isset($picked[$template->kind])) {
+                $picked[$template->kind] = $template;
+            }
+        }
+
+        return new Collection(array_values($picked));
+    }
+
     /** Find by numeric id or slug, within what the user can see. */
     public function find(int|string $idOrSlug, ?User $user = null): ?DesignTemplate
     {

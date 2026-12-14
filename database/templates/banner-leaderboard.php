@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'banner-leaderboard', 'name' => 'Web leaderboard banner',
     'description' => 'A 728 by 90 website banner with your name, one short offer and a button. Keep the words few: it is read in a glance.',
     'category' => 'marketing', 'kind' => 'web-banner',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail'], 'purposes' => ['sale', 'advertise'], 'objectives' => ['sales'],
     'styles' => ['bold'], 'platforms' => ['web'], 'format_key' => 'web-banner-leaderboard', 'margin' => 8, 'popularity' => 70,
 ])->palette(new Palette('#ffd400', '#111111', '#e4002b', '#fff3b0', '#ffffff'))->type(new TypePair('archivo-black', 'inter', 400, 400));

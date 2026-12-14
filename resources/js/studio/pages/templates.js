@@ -39,19 +39,26 @@ function start() {
     const chips = h('div', { class: 'cf-chips-on', 'aria-label': 'Filters in use' });
     const count = h('p', { class: 'cf-count lt-small', role: 'status', 'aria-live': 'polite' });
     const results = h('div', { class: 'cf-results' });
-    // "Recently used" (T5): the last templates this person started a design from, above every template, until they search or filter.
-    const shelf = h('section', { class: 'cf-shelf', 'aria-labelledby': 'cf-recent-h', hidden: true });
-    clear(root).append(tabs, workspaceSwitch, toolbar, chips, shelf, count, results);
+    // "For your business" and "Recently used" (T5): above every template until the person searches, filters or opens a
+    // category. The first comes from the business's InfoDot journey stage, with the reason; the second from their own use.
+    const shelves = h('div', { class: 'cf-shelves', hidden: true });
+    clear(root).append(tabs, workspaceSwitch, toolbar, chips, shelves, count, results);
+
+    function shelf(id, title, note, reason, items) {
+        return h('section', { class: 'cf-shelf', 'aria-labelledby': id },
+            h('div', { class: 'cf-shelf__head' }, h('h2', { class: 'lt-h3', id, text: title }), h('span', { class: 'lt-small cf-shelf__note', text: note })),
+            reason ? h('p', { class: 'cf-shelf__why', text: reason }) : null,
+            h('ul', { class: 'cf-tgrid', role: 'list' }, items.map((t) => card(t))));
+    }
 
     function paintShelf() {
+        const forYou = boot.for_you && Array.isArray(boot.for_you.templates) && boot.for_you.templates.length ? boot.for_you : null;
         const recent = Array.isArray(boot.recent) ? boot.recent : [];
-        const show = recent.length > 0 && state.tab === 'all' && activeFilters(state).length === 0;
-        shelf.hidden = !show;
-        if (!show || shelf.childElementCount) return;
-        shelf.append(
-            h('div', { class: 'cf-shelf__head' }, h('h2', { class: 'lt-h3', id: 'cf-recent-h', text: 'Recently used' }), h('span', { class: 'lt-small cf-shelf__note', text: 'The templates you last started a design from' })),
-            h('ul', { class: 'cf-tgrid', role: 'list' }, recent.map((t) => card(t))),
-        );
+        const show = (forYou || recent.length > 0) && state.tab === 'all' && activeFilters(state).length === 0;
+        shelves.hidden = !show;
+        if (!show || shelves.childElementCount) return;
+        if (forYou) shelves.append(shelf('cf-foryou-h', 'For your business', 'From InfoDot, by the stage your business is at', forYou.reason, forYou.templates));
+        if (recent.length) shelves.append(shelf('cf-recent-h', 'Recently used', 'The templates you last started a design from', null, recent));
     }
 
     // ---- tabs ---------------------------------------------------------------------------------------------------

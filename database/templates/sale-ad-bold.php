@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'sale-ad-bold', 'name' => 'Big sale advert',
     'description' => 'A loud landscape advert for a sale. One huge word, a percentage badge and a button. Good for Facebook and LinkedIn posts, shop screens and email banners.',
     'category' => 'marketing', 'kind' => 'facebook-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'tech'], 'purposes' => ['sale'], 'objectives' => ['sales'],
     'styles' => ['bold'], 'platforms' => ['facebook', 'linkedin', 'web'], 'format_key' => 'facebook-post', 'popularity' => 90,
 ])->palette(new Palette('#1d3bff', '#ffffff', '#ffd400', '#0b0b0b', '#ffffff'))->type(new TypePair('archivo-black', 'inter', 400, 400));

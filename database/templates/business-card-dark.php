@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'business-card-dark', 'name' => 'Dark business card',
     'description' => 'A dark, confident business card with a gold accent line. Name and role on the front, contact details on the back. Good for creatives, consultants and premium services.',
     'category' => 'identity', 'kind' => 'business-card',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'beauty'], 'purposes' => ['stationery'], 'objectives' => ['trust', 'leads'],
     'styles' => ['dark', 'elegant'], 'platforms' => ['print'], 'format_key' => 'business-card-85x55', 'margin' => 12, 'popularity' => 84,
     'slot_labels' => ['headline' => 'Your name', 'subheadline' => 'Job title'],

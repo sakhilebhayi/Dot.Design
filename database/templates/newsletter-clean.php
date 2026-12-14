@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'newsletter-clean', 'name' => 'Customer newsletter',
     'description' => 'A one page A4 newsletter with a masthead, a lead story with a picture, two short stories and a box of dates to remember. Good for schools, clubs, shops, clinics and community groups.',
     'category' => 'document', 'kind' => 'newsletter',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['education', 'community', 'retail', 'health'], 'purposes' => ['document', 'announcement'], 'objectives' => ['inform', 'trust'],
     'styles' => ['clean', 'earthy'], 'platforms' => ['print', 'pdf', 'email'], 'format_key' => 'newsletter-a4', 'margin' => 40, 'popularity' => 78,
 ])->palette(new Palette('#fffdf8', '#1b2330', '#c8431f', '#f4ecdf', '#4f5b6b'))->type(new TypePair('lora', 'inter', 700, 400));

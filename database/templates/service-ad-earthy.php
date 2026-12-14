@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'service-ad-earthy', 'name' => 'Local service advert',
     'description' => 'A warm landscape advert with a large rounded picture, a friendly headline and a phone call to action. Good for gardeners, cleaners, caterers, tutors and other local services.',
     'category' => 'marketing', 'kind' => 'facebook-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['agriculture', 'education', 'food'], 'purposes' => ['advertise'], 'objectives' => ['leads', 'bookings'],
     'styles' => ['earthy'], 'platforms' => ['facebook', 'web'], 'format_key' => 'facebook-post', 'popularity' => 75,
 ])->palette(new Palette('#efe6d6', '#2b2a24', '#2f5d3a', '#d9ccb4', '#8a4b2a'))->type(new TypePair('fraunces', 'inter', 600, 400));

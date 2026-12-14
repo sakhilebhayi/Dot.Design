@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'story-announcement-clean', 'name' => 'Announcement story',
     'description' => 'A calm full-screen story for news: a big headline, a short line, a card with the practical details and one button. The colour block at the bottom keeps the screen full under the app buttons.',
     'category' => 'social', 'kind' => 'instagram-story',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'health', 'food', 'professional'], 'purposes' => ['announcement'], 'objectives' => ['inform', 'footfall'],
     'styles' => ['clean'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-story', 'popularity' => 86,
 ])->palette(new Palette('#eef3ea', '#1d2b21', '#2f6b4f', '#ffffff', '#52645a'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

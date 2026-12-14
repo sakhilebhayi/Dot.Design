@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'menu-a4-elegant', 'name' => 'Restaurant menu (A4)',
     'description' => 'A one page A4 menu with three sections, item names, short descriptions and prices. Serif headings, generous spacing and a quiet footer. Good for restaurants, bistros and cafes. Replace the sample dishes and prices with your own.',
     'category' => 'commercial', 'kind' => 'menu',
+    'standard' => ['stages' => ['start', 'manage']],
     'industries' => ['food'], 'purposes' => ['menu'], 'objectives' => ['sales', 'footfall'],
     'styles' => ['elegant', 'earthy'], 'platforms' => ['print', 'pdf'], 'format_key' => 'menu-a4', 'margin' => 54, 'popularity' => 93,
 ])->palette(new Palette('#fbf6ee', '#2a211b', '#9a3b22', '#efe4d2', '#6b5d52'))->type(new TypePair('playfair-display', 'inter', 600, 400));

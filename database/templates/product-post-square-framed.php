@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'product-post-square-framed', 'name' => 'Framed product post',
     'description' => 'A quiet square post that gives one product a gallery frame: a big picture, a short story under it and the price on a round tag. Good for handmade, beauty, home and food products.',
     'category' => 'marketing', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'food'], 'purposes' => ['product'], 'objectives' => ['sales', 'awareness'],
     'styles' => ['clean', 'earthy'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-post-square', 'popularity' => 87,
 ])->palette(new Palette('#f3efe6', '#1f2a1f', '#a8451f', '#ffffff', '#59624f'))->type(new TypePair('fraunces', 'dm-sans', 600, 400));

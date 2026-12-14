@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'sale-ad-clean', 'name' => 'Clean seasonal sale page',
     'description' => 'An airy portrait advert for a seasonal sale with three product pictures, one price point and clear contact details. Good for boutiques, homeware and gift shops.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail'], 'purposes' => ['sale'], 'objectives' => ['sales'],
     'styles' => ['clean'], 'platforms' => ['print', 'email'], 'format_key' => 'a4-portrait', 'popularity' => 80,
 ])->palette(new Palette('#ffffff', '#16181d', '#d23a1d', '#f1f2f4', '#566070'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

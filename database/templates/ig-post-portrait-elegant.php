@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ig-post-portrait-elegant', 'name' => 'Elegant feature post',
     'description' => 'A refined portrait post: a tall rounded picture, a serif headline and one line of detail. Good for salons, studios, boutiques, florists and photographers.',
     'category' => 'social', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['beauty', 'retail', 'events'], 'purposes' => ['advertise', 'social'], 'objectives' => ['awareness', 'bookings'],
     'styles' => ['elegant'], 'platforms' => ['instagram', 'pinterest'], 'format_key' => 'instagram-post-portrait', 'popularity' => 87,
 ])->palette(new Palette('#f3ece2', '#2a2622', '#8a5a3c', '#e2d6c4', '#ffffff'))->type(new TypePair('playfair-display', 'inter', 400, 400));

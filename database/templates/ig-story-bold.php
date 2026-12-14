@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ig-story-bold', 'name' => 'New arrival story',
     'description' => 'A full-screen story for a new product or a limited drop: huge headline, price and a swipe-up style button. Content sits inside the safe area so app buttons never cover it.',
     'category' => 'social', 'kind' => 'instagram-story',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'food'], 'purposes' => ['product', 'sale', 'social'], 'objectives' => ['sales'],
     'styles' => ['bold'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-story', 'popularity' => 92,
 ])->palette(new Palette('#e4002b', '#ffffff', '#ffe14d', '#111111', '#ffe14d'))->type(new TypePair('archivo-black', 'inter', 400, 600));

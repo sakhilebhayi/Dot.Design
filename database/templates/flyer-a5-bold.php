@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'flyer-a5-bold', 'name' => 'Grand opening flyer',
     'description' => 'A bright A5 flyer for an opening, a launch or a one-day event. Giant condensed headline, a black date panel and a picture. Cheap to print and impossible to miss.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'food', 'fitness'], 'purposes' => ['advertise', 'event'], 'objectives' => ['footfall', 'awareness'],
     'styles' => ['bold'], 'platforms' => ['print'], 'format_key' => 'a5-portrait', 'popularity' => 86,
 ])->palette(new Palette('#ff5a1f', '#111111', '#ffffff', '#ffe1d0', '#fff3ea'))->type(new TypePair('oswald', 'inter', 700, 400));

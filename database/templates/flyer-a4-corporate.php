@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'flyer-a4-corporate', 'name' => 'Company flyer',
     'description' => 'A professional A4 flyer: headline and picture in a navy header, a short introduction, three strengths and your contact bar. Good for B2B services, training providers and agencies.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'tech', 'education'], 'purposes' => ['advertise'], 'objectives' => ['leads', 'trust'],
     'styles' => ['corporate'], 'platforms' => ['print', 'email'], 'format_key' => 'a4-portrait', 'popularity' => 80,
 ])->palette(new Palette('#ffffff', '#0f2747', '#1f6fd0', '#eaf1fa', '#f2a900', '', ['ink' => 'primary', 'accent' => 'secondary', 'extra' => 'accent']))->type(new TypePair('montserrat', 'inter', 700, 400));

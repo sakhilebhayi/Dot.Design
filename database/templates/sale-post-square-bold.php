@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'sale-post-square-bold', 'name' => 'Sale coupon post',
     'description' => 'A square sale post shaped like a coupon: the offer is the biggest thing on it, with a short headline, an end date and a button. Good for shops, salons, restaurants and online sellers.',
     'category' => 'marketing', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'food'], 'purposes' => ['sale'], 'objectives' => ['sales'],
     'styles' => ['bold'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-post-square', 'popularity' => 93,
 ])->palette(new Palette('#ff5a36', '#161616', '#fff1dc', '#161616', '#ffd23f'))->type(new TypePair('archivo-black', 'inter', 400, 600));

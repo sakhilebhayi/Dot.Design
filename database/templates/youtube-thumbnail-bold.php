@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'youtube-thumbnail-bold', 'name' => 'Video thumbnail',
     'description' => 'A high contrast thumbnail: three huge words on a slanted field and a big picture on the right. Keep the headline to five words or fewer so it reads at thumbnail size.',
     'category' => 'social', 'kind' => 'youtube-thumbnail',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['education', 'tech', 'events'], 'purposes' => ['social'], 'objectives' => ['awareness'],
     'styles' => ['bold'], 'platforms' => ['youtube'], 'format_key' => 'youtube-thumbnail', 'margin' => 40, 'popularity' => 85,
 ])->palette(new Palette('#ffd400', '#111111', '#e4002b', '#ffffff', '#fff3b0'))->type(new TypePair('anton', 'inter', 400, 700));

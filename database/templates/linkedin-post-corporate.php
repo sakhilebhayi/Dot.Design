@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'linkedin-post-corporate', 'name' => 'We are hiring post',
     'description' => 'A professional post for a vacancy, a service update or company news. A dark message panel and a picture on the right. Good for LinkedIn and Facebook.',
     'category' => 'social', 'kind' => 'linkedin-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'tech', 'construction'], 'purposes' => ['announcement'], 'objectives' => ['awareness', 'trust'],
     'styles' => ['corporate'], 'platforms' => ['linkedin', 'facebook'], 'format_key' => 'linkedin-post', 'popularity' => 84,
 ])->palette(new Palette('#ffffff', '#0f2747', '#1f6fd0', '#eaf1fa', '#f2a900', '', ['ink' => 'primary', 'accent' => 'secondary', 'extra' => 'accent']))->type(new TypePair('montserrat', 'inter', 700, 400));

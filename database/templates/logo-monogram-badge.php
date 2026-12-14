@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'logo-monogram-badge', 'name' => 'Monogram badge logo',
     'description' => 'A round badge with your initials in a serif face and the business name beneath. A classic starting point for cafes, makers, practices and heritage brands. Edit the letters, then export.',
     'category' => 'identity', 'kind' => 'logo',
+    'standard' => ['stages' => ['start']],
     'industries' => ['food', 'retail', 'professional'], 'purposes' => ['stationery'], 'objectives' => ['awareness'],
     'styles' => ['elegant', 'earthy'], 'platforms' => ['digital', 'print'], 'format_key' => 'instagram-post-square', 'popularity' => 78,
 ])->palette(new Palette('#f4efe4', '#25302a', '#2f5d3a', '#e1d8c3', '#ffffff'))->type(new TypePair('playfair-display', 'inter', 600, 400));

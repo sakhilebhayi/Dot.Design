@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'event-post-square-date', 'name' => 'Event date post',
     'description' => 'A square post for a market, a launch, a class or a party where the date does the talking: a giant date on a colour panel and the details beside it.',
     'category' => 'social', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'food', 'community', 'education'], 'purposes' => ['event'], 'objectives' => ['awareness', 'footfall'],
     'styles' => ['dark', 'bold'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-post-square', 'popularity' => 88,
 ])->palette(new Palette('#101820', '#f5f1e8', '#ff7a1a', '#1c2733', '#9fb0c0'))->type(new TypePair('anton', 'inter', 400, 600));

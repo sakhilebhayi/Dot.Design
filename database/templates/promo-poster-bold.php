@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'promo-poster-bold', 'name' => 'Weekend promotion poster',
     'description' => 'A loud, readable poster for a weekend special or sale. One huge headline, a price or offer badge, a picture and your contact details in a solid footer. Good for shop windows and notice boards.',
     'category' => 'marketing', 'kind' => 'poster',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'food', 'general'], 'purposes' => ['advertise', 'sale'], 'objectives' => ['sales', 'footfall'],
     'styles' => ['bold'], 'platforms' => ['print'], 'format_key' => 'a3-portrait', 'popularity' => 92,
 ])->palette(new Palette('#ffe14d', '#141414', '#e4002b', '#fff3b0', '#ffffff'))->type(new TypePair('anton', 'inter', 400, 400));

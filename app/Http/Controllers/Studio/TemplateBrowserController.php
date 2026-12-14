@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Studio;
 
 use App\Http\Controllers\Controller;
 use App\Models\DesignTemplate;
+use App\Models\Team;
+use App\Models\User;
 use App\Services\Design\BrandKitService;
 use App\Services\Design\Formats;
 use App\Services\Design\TemplateRepository;
+use App\Services\InfoDot\CompanyJourney;
 use App\Support\Ui\StartScreen;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -50,7 +54,13 @@ class TemplateBrowserController extends Controller
     {
         $groups = app(Formats::class)->grouped();
         $recent = $templates->recentFor($request->user());
-        $pages = $recent->isEmpty() ? [] : DesignTemplate::query()->whereIn('id', $recent->modelKeys())->get(['id', 'pages', 'width', 'height'])->keyBy('id')->all();
+        $forYou = $this->forYou($request->user(), $templates);
+        if ($forYou !== null) {
+            $recent = $recent->except($forYou['templates']->modelKeys());
+        }
+        $shown = $recent->merge($forYou['templates'] ?? []);
+        $pages = $shown->isEmpty() ? [] : DesignTemplate::query()->whereIn('id', $shown->modelKeys())->get(['id', 'pages', 'width', 'height'])->keyBy('id')->all();
+        $card = fn (DesignTemplate $t) => $templates->summary($t) + (isset($pages[$t->id]) ? ['preview' => $json->firstPage($pages[$t->id])] : []);
         $kit = $kits->defaultFor($request->user());
 
         return view('design.templates.index', [
@@ -70,7 +80,9 @@ class TemplateBrowserController extends Controller
                     'contacts' => (array) ($kit->contacts ?? []),
                 ],
                 // "Recently used" (T5): the last templates this person started a design from, with their first page to draw.
-                'recent' => $recent->map(fn (DesignTemplate $t) => $templates->summary($t) + (isset($pages[$t->id]) ? ['preview' => $json->firstPage($pages[$t->id])] : []))->values()->all(),
+                'recent' => $recent->map($card)->values()->all(),
+                // "For your business" (T5): the templates for the business's InfoDot journey stage, and why; null when not known.
+                'for_you' => $forYou === null ? null : ['reason' => $forYou['reason'], 'templates' => $forYou['templates']->map($card)->values()->all()],
                 'goals' => collect((array) config('design_brief_flow.goals'))->map(fn ($g) => $g['purpose'])->all(),
                 'urls' => [
                     'templates' => route('design.templates.index'),
@@ -81,5 +93,36 @@ class TemplateBrowserController extends Controller
                 ],
             ],
         ]);
+    }
+
+    /**
+     * The business's stage from InfoDot and the templates for it, with the sentence that says why. Null in a personal
+     * workspace, with Connect off, or whenever InfoDot does not give the stage.
+     *
+     * @return array{reason: string, templates: Collection<int, DesignTemplate>}|null
+     */
+    private function forYou(User $user, TemplateRepository $templates): ?array
+    {
+        $team = $user->currentTeam;
+        if (! $team instanceof Team) {
+            return null;
+        }
+        $journey = app(CompanyJourney::class)->for($user, $team);
+        if ($journey === null) {
+            return null;
+        }
+
+        $found = $templates->forStage($journey['stage'], $user);
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        $level = $journey['level'] !== null && $journey['level_name'] !== null ? ' (level '.$journey['level'].', '.$journey['level_name'].')' : '';
+
+        return [
+            'reason' => $team->name.' is in the '.$journey['stage_name'].' stage on InfoDot'.$level.': '
+                .lcfirst(rtrim(CompanyJourney::STAGES[$journey['stage']], '.')).'. These templates fit that stage.',
+            'templates' => $found,
+        ];
     }
 }

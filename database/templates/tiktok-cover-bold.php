@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'tiktok-cover-bold', 'name' => 'Short video cover',
     'description' => 'A cover for a short video: a giant number, a hook line and a picture frame. Everything sits in the middle so profile grids and feeds never crop the words.',
     'category' => 'social', 'kind' => 'tiktok-cover',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['education', 'fitness', 'food', 'professional'], 'purposes' => ['social'], 'objectives' => ['awareness'],
     'styles' => ['bold'], 'platforms' => ['tiktok', 'instagram', 'youtube'], 'format_key' => 'tiktok-cover', 'popularity' => 82,
 ])->palette(new Palette('#ffe14d', '#111111', '#ff3d00', '#ffffff', '#fff3b0'))->type(new TypePair('anton', 'inter', 400, 600));

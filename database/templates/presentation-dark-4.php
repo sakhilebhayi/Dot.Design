@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'presentation-dark-4', 'name' => 'Pitch presentation (4 slides)',
     'description' => 'A dark widescreen deck starter: a cover, a three-step approach slide, a picture and points slide and a closing slide. Add more slides by duplicating the one you need.',
     'category' => 'identity', 'kind' => 'presentation',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['tech', 'professional', 'education'], 'purposes' => ['document'], 'objectives' => ['trust', 'leads'],
     'styles' => ['dark', 'corporate'], 'platforms' => ['presentation', 'pdf'], 'format_key' => 'presentation', 'margin' => 110, 'popularity' => 86,
 ])->palette(new Palette('#0b1220', '#f1f5f9', '#2dd4bf', '#162033', '#94a3b8'))->type(new TypePair('montserrat', 'inter', 700, 400));

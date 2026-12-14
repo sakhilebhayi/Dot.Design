@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'flyer-a4-playful', 'name' => 'Kids holiday club flyer',
     'description' => 'A cheerful A4 flyer with confetti shapes, a rounded picture and three info cards. Good for holiday clubs, classes, parties, play centres and community events for families.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['education', 'community', 'events'], 'purposes' => ['event', 'advertise'], 'objectives' => ['bookings', 'awareness'],
     'styles' => ['playful'], 'platforms' => ['print', 'whatsapp'], 'format_key' => 'a4-portrait', 'popularity' => 77,
 ])->palette(new Palette('#fff7e6', '#2a1b5c', '#ff5c8a', '#ffd23f', '#35c2a8'))->type(new TypePair('poppins', 'poppins', 800, 400));

@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'packaging-box-front', 'name' => 'Packaging box front (concept)',
     'description' => 'A front panel layout for a product box, bag or sleeve: brand name, product name, a bold colour field and a window for a picture. This is a design concept for the front face only; ask your printer for the exact flat template (dieline) before sending to print.',
     'category' => 'commercial', 'kind' => 'packaging',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['food', 'beauty', 'retail'], 'purposes' => ['product'], 'objectives' => ['sales'],
     'styles' => ['playful', 'bold'], 'platforms' => ['print'], 'format_key' => 'a4-portrait', 'margin' => 50, 'popularity' => 70,
 ])->palette(new Palette('#ffd23f', '#1d1d1b', '#ff4f8b', '#ffffff', '#3b82f6'))->type(new TypePair('poppins', 'poppins', 800, 500));

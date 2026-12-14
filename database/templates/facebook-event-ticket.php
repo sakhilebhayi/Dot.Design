@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'facebook-event-ticket', 'name' => 'Event ticket post',
     'description' => 'A landscape post drawn as a ticket: the event name and details on the main part and the date on a tear-off stub. Good for talks, markets, classes, parties and fundraisers.',
     'category' => 'social', 'kind' => 'facebook-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'community', 'education', 'food'], 'purposes' => ['event'], 'objectives' => ['awareness', 'footfall'],
     'styles' => ['playful', 'bold'], 'platforms' => ['facebook', 'linkedin', 'whatsapp'], 'format_key' => 'facebook-post', 'popularity' => 84,
 ])->palette(new Palette('#0b3c49', '#0b3c49', '#ff6b4a', '#fff4e0', '#f2b705'))->type(new TypePair('poppins', 'poppins', 800, 500));

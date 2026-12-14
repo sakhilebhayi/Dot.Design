@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'service-catalogue-corporate', 'name' => 'Service catalogue',
     'description' => 'A one page A4 catalogue of six services in two columns, each with an icon, a short description and a starting price, under a bold header. Good for agencies, installers, cleaners and consultants.',
     'category' => 'commercial', 'kind' => 'service-catalogue',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'construction', 'tech'], 'purposes' => ['menu', 'advertise'], 'objectives' => ['leads'],
     'styles' => ['corporate'], 'platforms' => ['print', 'pdf', 'email'], 'format_key' => 'a4-portrait', 'margin' => 48, 'popularity' => 80,
 ])->palette(new Palette('#ffffff', '#0f2747', '#1a63bd', '#eaf1fa', '#f2a900', '', ['ink' => 'primary', 'accent' => 'secondary', 'extra' => 'accent']))->type(new TypePair('montserrat', 'inter', 700, 400));

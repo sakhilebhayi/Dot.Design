@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'product-ad-dark', 'name' => 'Dark product launch page',
     'description' => 'A dark, premium advert with a round product picture, a bold headline, three promises and a button. Good for tech, gadgets, cosmetics and anything you want to look high end.',
     'category' => 'marketing', 'kind' => 'poster',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['tech', 'beauty', 'automotive'], 'purposes' => ['product'], 'objectives' => ['sales', 'awareness'],
     'styles' => ['dark'], 'platforms' => ['print', 'email', 'web'], 'format_key' => 'a4-portrait', 'popularity' => 78,
 ])->palette(new Palette('#0c0c0e', '#f5f5f7', '#c8f169', '#1a1b1f', '#9a9aa3'))->type(new TypePair('space-grotesk', 'inter', 700, 400));

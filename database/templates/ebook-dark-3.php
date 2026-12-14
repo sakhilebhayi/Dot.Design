@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ebook-dark-3', 'name' => 'E-book (cover, contents, chapter)',
     'description' => 'A 6 by 9 inch e-book starter: a dark cover, a contents page and a chapter opener with a large number. Good for guides, lead magnets and short books you give away or sell.',
     'category' => 'document', 'kind' => 'ebook',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'education', 'tech', 'health'], 'purposes' => ['document'], 'objectives' => ['leads', 'trust'],
     'styles' => ['dark', 'elegant'], 'platforms' => ['pdf', 'print'], 'format_key' => 'ebook-6x9', 'margin' => 40, 'popularity' => 74,
 ])->palette(new Palette('#14213d', '#f4efe6', '#e9b44c', '#1f3157', '#a9b6d1'))->type(new TypePair('playfair-display', 'inter', 700, 400));

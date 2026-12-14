@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'report-corporate', 'name' => 'Business report (3 pages)',
     'description' => 'A cover, an executive summary and a body page with two columns, a pull-out box and a picture. Serif headings and plenty of space for text. Good for annual reports, project reports and proposals.',
     'category' => 'document', 'kind' => 'report',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['professional', 'education', 'community', 'construction'], 'purposes' => ['document'], 'objectives' => ['trust', 'inform'],
     'styles' => ['corporate', 'clean'], 'platforms' => ['print', 'pdf'], 'format_key' => 'report-a4', 'margin' => 54, 'popularity' => 80,
 ])->palette(new Palette('#ffffff', '#111827', '#0f766e', '#f3f4f6', '#4b5563'))->type(new TypePair('merriweather', 'inter', 700, 400));

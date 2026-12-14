@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'business-card-clean', 'name' => 'Clean business card',
     'description' => 'A two sided 85 by 55 mm business card: your name, role and logo on the front, contact details with icons on the back. Safe margins are 3 mm so nothing is trimmed off.',
     'category' => 'identity', 'kind' => 'business-card',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'retail'], 'purposes' => ['stationery'], 'objectives' => ['trust', 'leads'],
     'styles' => ['clean'], 'platforms' => ['print'], 'format_key' => 'business-card-85x55', 'margin' => 12, 'popularity' => 96,
     'slot_labels' => ['headline' => 'Your name', 'subheadline' => 'Job title'],

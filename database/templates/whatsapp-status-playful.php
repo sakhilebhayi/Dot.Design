@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'whatsapp-status-playful', 'name' => "Today's special status",
     'description' => 'A friendly full-screen status for a daily special, a new arrival or a one-day offer. Round picture, price badge and a WhatsApp order button.',
     'category' => 'social', 'kind' => 'whatsapp-status',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['food', 'retail', 'beauty'], 'purposes' => ['sale', 'product'], 'objectives' => ['sales'],
     'styles' => ['playful', 'earthy'], 'platforms' => ['whatsapp', 'instagram'], 'format_key' => 'whatsapp-status', 'popularity' => 90,
 ])->palette(new Palette('#fff6e5', '#0b3b3a', '#0c6a62', '#ffd9a0', '#ffffff'))->type(new TypePair('poppins', 'poppins', 800, 500));

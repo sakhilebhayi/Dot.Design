@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'menu-a5-dark', 'name' => 'Cafe menu (A5)',
     'description' => 'A compact chalkboard-style A5 menu for cafes, coffee carts and takeaways, with drinks and bites in two blocks. Replace the sample items and prices with yours.',
     'category' => 'commercial', 'kind' => 'menu',
+    'standard' => ['stages' => ['start', 'manage']],
     'industries' => ['food'], 'purposes' => ['menu'], 'objectives' => ['sales', 'footfall'],
     'styles' => ['dark', 'earthy'], 'platforms' => ['print', 'pdf'], 'format_key' => 'menu-a5', 'margin' => 34, 'popularity' => 85,
 ])->palette(new Palette('#1c2420', '#f3efe6', '#f2b134', '#27332d', '#a9b5ad'))->type(new TypePair('oswald', 'inter', 600, 400));
