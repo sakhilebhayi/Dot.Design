@@ -88,7 +88,7 @@ class TemplatesForYourBusinessTest extends TestCase
     public function test_every_curated_template_carries_a_known_stage(): void
     {
         $templates = DesignTemplate::withoutGlobalScopes()->where('source', 'curated')->get();
-        $this->assertCount(65, $templates);
+        $this->assertCount(70, $templates);
         foreach ($templates as $t) {
             $stages = (array) ($t->standard['stages'] ?? []);
             $this->assertNotSame([], $stages, $t->slug);
