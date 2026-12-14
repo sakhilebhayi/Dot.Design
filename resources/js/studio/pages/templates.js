@@ -39,7 +39,20 @@ function start() {
     const chips = h('div', { class: 'cf-chips-on', 'aria-label': 'Filters in use' });
     const count = h('p', { class: 'cf-count lt-small', role: 'status', 'aria-live': 'polite' });
     const results = h('div', { class: 'cf-results' });
-    clear(root).append(tabs, workspaceSwitch, toolbar, chips, count, results);
+    // "Recently used" (T5): the last templates this person started a design from, above every template, until they search or filter.
+    const shelf = h('section', { class: 'cf-shelf', 'aria-labelledby': 'cf-recent-h', hidden: true });
+    clear(root).append(tabs, workspaceSwitch, toolbar, chips, shelf, count, results);
+
+    function paintShelf() {
+        const recent = Array.isArray(boot.recent) ? boot.recent : [];
+        const show = recent.length > 0 && state.tab === 'all' && activeFilters(state).length === 0;
+        shelf.hidden = !show;
+        if (!show || shelf.childElementCount) return;
+        shelf.append(
+            h('div', { class: 'cf-shelf__head' }, h('h2', { class: 'lt-h3', id: 'cf-recent-h', text: 'Recently used' }), h('span', { class: 'lt-small cf-shelf__note', text: 'The templates you last started a design from' })),
+            h('ul', { class: 'cf-tgrid', role: 'list' }, recent.map((t) => card(t))),
+        );
+    }
 
     // ---- tabs ---------------------------------------------------------------------------------------------------
     function paintTabs() {
@@ -232,10 +245,10 @@ function start() {
         state = next;
         const url = `${window.location.pathname.startsWith('/design/templates') ? boot.urls.templates : window.location.pathname}${buildPageQuery(state)}`;
         try { (replace ? history.replaceState : history.pushState).call(history, { cf: 1 }, '', url); } catch (e) { /* the address just does not update */ }
-        paintTabs(); if (!keepFocus) paintToolbar(); paintChips();
+        paintTabs(); if (!keepFocus) paintToolbar(); paintChips(); paintShelf();
         if (changed) load();
     }
-    window.addEventListener('popstate', () => { state = parseQuery(window.location.search); paintTabs(); paintToolbar(); paintChips(); load(); });
+    window.addEventListener('popstate', () => { state = parseQuery(window.location.search); paintTabs(); paintToolbar(); paintChips(); paintShelf(); load(); });
 
     // ---- detail dialog ------------------------------------------------------------------------------------------
     const dialog = document.getElementById('template-detail');
@@ -409,7 +422,7 @@ function start() {
     }
 
     // ---- go -----------------------------------------------------------------------------------------------------
-    paintTabs(); paintToolbar(); paintChips();
+    paintTabs(); paintToolbar(); paintChips(); paintShelf();
     load();
     loadFacets();
     if (boot.open) openDetail(boot.open, null);

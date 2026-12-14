@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Finding templates. Visibility is the model's workspace scope (curated published + mine + my
@@ -99,6 +100,33 @@ class TemplateRepository
         };
 
         return $query;
+    }
+
+    /**
+     * "Recently used" (T5): the published templates this person last started a design from, newest first. Read through
+     * what they can see, so a retired template, or one from a workspace they have left, drops out.
+     *
+     * @return Collection<int, DesignTemplate>
+     */
+    public function recentFor(User $user, int $limit = 4): Collection
+    {
+        $order = DB::table('design_template_uses')->where('user_id', $user->id)->orderByDesc('used_at')->orderByDesc('id')
+            ->limit($limit * 3)->pluck('design_template_id')->all();
+        if ($order === []) {
+            return new Collection;
+        }
+
+        $found = $this->visibleTo($user)->whereIn('id', $order)->where('status', 'published')->select(self::LIST_COLUMNS)->get()->keyBy('id');
+
+        $recent = [];
+        foreach ($order as $id) {
+            $template = $found->get($id);
+            if ($template instanceof DesignTemplate && count($recent) < $limit) {
+                $recent[] = $template;
+            }
+        }
+
+        return new Collection($recent);
     }
 
     /** Find by numeric id or slug, within what the user can see. */

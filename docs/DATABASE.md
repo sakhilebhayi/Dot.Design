@@ -23,7 +23,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 ## Tables
 
 <!-- BEGIN GENERATED: schema -->
-33 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
+34 tables, read from the migrations (run on a throw-away SQLite database) by `php scripts/ops/generate-docs.php`. A trailing `?` means nullable. Framework tables (cache, sessions, jobs, failed_jobs, password resets, personal access tokens, migrations) are left out. Types are SQLite's names, normalised: `text` also stands for every `json` column (PostgreSQL keeps `json`), `integer` is `bigint`/`integer`/`smallint` on PostgreSQL, `boolean` and `timestamp` are the same on both.
 
 - **`ai_generation_logs`**: id integer, user_id integer, design_project_id integer?, prompt text, result_url varchar?, provider varchar, tokens_used integer?, created_at timestamp?, updated_at timestamp?
   - indexes: (created_at); (user_id)
@@ -77,6 +77,9 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`design_shares`**: id integer, design_project_id integer, created_by integer?, token_hash varchar, permission varchar, expires_at timestamp?, revoked_at timestamp?, download_allowed boolean, last_viewed_at timestamp?, view_count integer, created_at timestamp?, updated_at timestamp?
   - indexes: (created_by); (design_project_id, revoked_at); unique (token_hash)
   - foreign keys: created_by -> users.id on delete set null; design_project_id -> design_projects.id on delete cascade
+- **`design_template_uses`**: id integer, user_id integer, design_template_id integer, used_at timestamp
+  - indexes: (design_template_id); (user_id, used_at); unique (user_id, design_template_id)
+  - foreign keys: design_template_id -> design_templates.id on delete cascade; user_id -> users.id on delete cascade
 - **`design_templates`**: id integer, slug varchar, name varchar, description text?, source varchar, team_id integer?, user_id integer?, status varchar, category varchar, kind varchar, industries text?, purposes text?, styles text?, platforms text?, objectives text?, format_key varchar?, width integer, height integer, pages text, slots text?, page_count integer, popularity integer, uses integer, version integer, content_hash varchar?, published_at timestamp?, created_at timestamp?, updated_at timestamp?, standard text?
   - indexes: (category); (format_key); (kind); (status, source); (team_id, source); unique (slug)
   - foreign keys: team_id -> teams.id on delete cascade; user_id -> users.id on delete set null
@@ -115,7 +118,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`users`**: id integer, name varchar, email varchar, email_verified_at timestamp?, password varchar, remember_token varchar?, current_team_id integer?, profile_photo_path varchar?, created_at timestamp?, updated_at timestamp?, two_factor_secret text?, two_factor_recovery_codes text?, two_factor_confirmed_at timestamp?, is_platform_operator boolean, infodot_user_uuid varchar?
   - indexes: unique (email); unique (infodot_user_uuid)
 
-#### Migration files (38)
+#### Migration files (39)
 
 - `0001_01_01_000000_create_users_table`
 - `0001_01_01_000001_create_cache_table`
@@ -155,4 +158,5 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - `2026_11_30_000002_add_email_notifications_to_design_user_settings`
 - `2026_11_30_000003_index_ai_generation_logs`
 - `2026_12_13_100000_add_standard_to_design_templates`
+- `2026_12_17_000001_create_design_template_uses_table`
 <!-- END GENERATED: schema -->
