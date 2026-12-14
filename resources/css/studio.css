@@ -674,7 +674,8 @@ button.st-layer__fold:hover { color: var(--lt-ink); background: var(--lt-panel);
     .st-pageadd__label { display: none; }
     .st-stagewrap[data-rulers="1"] .st-stage { inset: 0; }
     .st-ruler, .st-ruler__corner { display: none; }
-    .st-toasts { bottom: calc(5rem + env(safe-area-inset-bottom)); right: var(--lt-space-3); left: var(--lt-space-3); width: auto; }
+    /* under the top bar, not over the text toolbar pinned to the bottom of the canvas (T7) */
+    .st-toasts { top: calc(var(--dot-header-offset, 0px) + var(--st-top-h) + env(safe-area-inset-top) + var(--lt-space-2)); bottom: auto; right: var(--lt-space-3); left: var(--lt-space-3); width: auto; }
     .st-coach__more { display: none; }
     .st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .st-reposition { bottom: 4.5rem; }
@@ -709,7 +710,7 @@ button.st-layer__fold:hover { color: var(--lt-ink); background: var(--lt-panel);
     .st-top__primary { width: auto; padding-inline: var(--lt-space-3); }
     .st-page__thumb { height: 2.25rem; }
     .st-pageadd { height: 2.25rem; }
-    .st-toasts { bottom: var(--lt-space-3); left: auto; width: min(22rem, 50vw); }
+    .st-toasts { top: auto; bottom: var(--lt-space-3); left: auto; width: min(22rem, 50vw); }
     .st-coach { height: 2.25rem; }
     .st-stagewrap[data-coach="1"] .st-stage { top: 2.25rem; }
 }
