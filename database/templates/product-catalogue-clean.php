@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'product-catalogue-clean', 'name' => 'Product catalogue (2 pages)',
     'description' => 'A cover and a product page with four range cards, each with a picture, a name and a starting price. Duplicate the product page for a longer catalogue. Good for wholesalers, makers and shops that send a line sheet.',
     'category' => 'commercial', 'kind' => 'product-catalogue',
+    'standard' => ['stages' => ['start']],
     'industries' => ['retail', 'food', 'agriculture'], 'purposes' => ['menu', 'product'], 'objectives' => ['sales'],
     'styles' => ['clean', 'earthy'], 'platforms' => ['print', 'pdf', 'email'], 'format_key' => 'a4-portrait', 'margin' => 46, 'popularity' => 82,
 ])->palette(new Palette('#f6f3ee', '#232323', '#a84a28', '#e4ded3', '#5e5a53'))->type(new TypePair('fraunces', 'inter', 600, 400));

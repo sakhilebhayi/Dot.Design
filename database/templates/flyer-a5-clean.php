@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'flyer-a5-clean', 'name' => 'Simple offer flyer',
     'description' => 'A tidy A5 flyer that explains an offer in three short points with one clear button. Good for deliveries, clinics, studios and local shops handing out flyers.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['food', 'health', 'retail'], 'purposes' => ['advertise', 'sale'], 'objectives' => ['sales', 'bookings'],
     'styles' => ['clean'], 'platforms' => ['print', 'whatsapp'], 'format_key' => 'a5-portrait', 'popularity' => 85,
 ])->palette(new Palette('#ffffff', '#14202b', '#0f766e', '#e4f2ef', '#566070'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

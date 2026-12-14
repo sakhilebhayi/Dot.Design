@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'logo-wordmark-bold', 'name' => 'Bold stacked logo',
     'description' => 'A heavy, stacked capital wordmark inside a solid block, with a thin line beneath. Strong on signs, vehicles, stickers and uniforms. A starting point to edit, not a finished identity.',
     'category' => 'identity', 'kind' => 'logo',
+    'standard' => ['stages' => ['start']],
     'industries' => ['construction', 'automotive', 'fitness', 'food'], 'purposes' => ['stationery'], 'objectives' => ['awareness'],
     'styles' => ['bold'], 'platforms' => ['digital', 'print'], 'format_key' => 'instagram-post-square', 'popularity' => 80,
 ])->palette(new Palette('#111111', '#ffffff', '#ffd400', '#222222', '#111111'))->type(new TypePair('anton', 'inter', 400, 600));

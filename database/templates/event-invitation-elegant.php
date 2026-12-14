@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'event-invitation-elegant', 'name' => 'Evening invitation',
     'description' => 'A formal A5 invitation with a double border, a serif title and clear date, venue and RSVP lines. Good for client evenings, launches, openings and anniversaries.',
     'category' => 'marketing', 'kind' => 'invitation',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'professional', 'food'], 'purposes' => ['event'], 'objectives' => ['inform'],
     'styles' => ['elegant'], 'platforms' => ['print', 'email', 'whatsapp'], 'format_key' => 'a5-portrait', 'popularity' => 79,
 ])->palette(new Palette('#fbf8f3', '#2d2a26', '#7d5f35', '#efe8dc', '#ffffff'))->type(new TypePair('cormorant-garamond', 'inter', 600, 400));

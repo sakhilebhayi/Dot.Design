@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'logo-wordmark-clean', 'name' => 'Clean wordmark logo',
     'description' => 'A simple type-driven logo: a small geometric mark above a clean wordmark, shown in full colour and reversed. A starting point to edit and export, not a finished brand identity.',
     'category' => 'identity', 'kind' => 'logo',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'tech', 'retail'], 'purposes' => ['stationery'], 'objectives' => ['awareness'],
     'styles' => ['clean'], 'platforms' => ['digital', 'print'], 'format_key' => 'instagram-post-square', 'popularity' => 88,
 ])->palette(new Palette('#ffffff', '#101828', '#2563eb', '#eef2ff', '#475467'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

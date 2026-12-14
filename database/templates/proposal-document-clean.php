@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'proposal-document-clean', 'name' => 'Proposal document (4 pages)',
     'description' => 'A four page proposal: cover, overview, scope and timeline, next steps with a sign-off block. Reusable for projects, quotes and agreements you send to a client. Have anything contractual checked by a professional.',
     'category' => 'document', 'kind' => 'report',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['professional', 'construction', 'tech', 'events'], 'purposes' => ['document'], 'objectives' => ['leads', 'trust'],
     'styles' => ['clean', 'corporate'], 'platforms' => ['print', 'pdf', 'email'], 'format_key' => 'report-a4', 'margin' => 54, 'popularity' => 76,
 ])->palette(new Palette('#ffffff', '#1c1917', '#b45309', '#f5f5f4', '#57534e'))->type(new TypePair('lora', 'inter', 700, 400));

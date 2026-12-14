@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'company-profile-earthy', 'name' => 'Company profile (4 pages)',
     'description' => 'A four page A4 company profile: cover, about us with values, what we offer and a contact back cover. Warm serif headings and a deep green accent. Good for established local businesses, estates, practices and makers.',
     'category' => 'identity', 'kind' => 'company-profile',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'agriculture', 'food', 'construction'], 'purposes' => ['stationery', 'document'], 'objectives' => ['trust', 'leads'],
     'styles' => ['earthy', 'elegant'], 'platforms' => ['print', 'pdf'], 'format_key' => 'a4-portrait', 'margin' => 48, 'popularity' => 81,
 ])->palette(new Palette('#f7f3ec', '#1f2a24', '#2f5d3a', '#e6dfd0', '#c9a227'))->type(new TypePair('fraunces', 'inter', 600, 400));

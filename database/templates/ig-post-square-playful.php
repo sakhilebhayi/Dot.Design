@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ig-post-square-playful', 'name' => 'Quick tip card',
     'description' => 'A friendly square post for a tip, a fact or a question. Bright colours, a white card and a number badge. Good for coaches, shops, schools and anyone building a regular posting habit.',
     'category' => 'social', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['education', 'health', 'retail', 'community'], 'purposes' => ['social'], 'objectives' => ['awareness', 'trust'],
     'styles' => ['playful'], 'platforms' => ['instagram', 'facebook', 'linkedin'], 'format_key' => 'instagram-post-square', 'popularity' => 89,
 ])->palette(new Palette('#ffd23f', '#1d1d1b', '#ff4f8b', '#ffffff', '#3b82f6'))->type(new TypePair('poppins', 'poppins', 800, 500));

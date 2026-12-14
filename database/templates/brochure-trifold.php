@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'brochure-trifold', 'name' => 'Company brochure (three panels)',
     'description' => 'A three page landscape brochure: a cover with a picture, a "what we do" spread with three services, and a closing contact page. Good for companies, studios, schools and clinics that need a leave-behind.',
     'category' => 'marketing', 'kind' => 'brochure',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'education', 'health', 'construction'], 'purposes' => ['advertise', 'document'], 'objectives' => ['leads', 'trust', 'inform'],
     'styles' => ['corporate'], 'platforms' => ['print', 'pdf'], 'format_key' => 'a4-landscape', 'margin' => 44, 'popularity' => 83,
 ])->palette(new Palette('#ffffff', '#0f2747', '#1f6fd0', '#eaf1fa', '#f2a900', '', ['ink' => 'primary', 'accent' => 'secondary', 'extra' => 'accent']))->type(new TypePair('montserrat', 'inter', 700, 400));

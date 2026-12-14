@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'promo-poster-elegant', 'name' => 'Collection launch poster',
     'description' => 'A calm, centred poster for a launch, a new collection or a private preview. Serif headline, a framed picture and quiet details. Good for boutiques, salons, galleries and florists.',
     'category' => 'marketing', 'kind' => 'poster',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'general'], 'purposes' => ['advertise', 'announcement'], 'objectives' => ['awareness'],
     'styles' => ['elegant'], 'platforms' => ['print'], 'format_key' => 'a3-portrait', 'popularity' => 84,
 ])->palette(new Palette('#f6f1ea', '#211d19', '#7a5a2c', '#e9dfd0', '#ffffff'))->type(new TypePair('playfair-display', 'inter', 400, 400));

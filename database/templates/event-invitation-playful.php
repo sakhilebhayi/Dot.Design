@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'event-invitation-playful', 'name' => 'Party invitation story',
     'description' => 'A full-screen party invitation for WhatsApp status or Instagram stories, with confetti, big type and date, time and place cards. Good for birthdays, open days and community celebrations.',
     'category' => 'marketing', 'kind' => 'invitation',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'community', 'food'], 'purposes' => ['event'], 'objectives' => ['awareness'],
     'styles' => ['playful', 'bold'], 'platforms' => ['instagram', 'whatsapp'], 'format_key' => 'instagram-story', 'popularity' => 81,
 ])->palette(new Palette('#ffe8f1', '#26124d', '#ff3d81', '#ffcb2b', '#3dd6c3'))->type(new TypePair('poppins', 'poppins', 800, 500));

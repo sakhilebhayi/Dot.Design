@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'price-list-clean', 'name' => 'Price list',
     'description' => 'A tidy A4 price list with six rows, short descriptions and prices aligned on the right. Good for salons, repairs, tutors, photographers and any service with set prices. Replace the sample services and prices.',
     'category' => 'commercial', 'kind' => 'price-list',
+    'standard' => ['stages' => ['start', 'manage']],
     'industries' => ['beauty', 'education', 'professional'], 'purposes' => ['menu'], 'objectives' => ['sales', 'bookings'],
     'styles' => ['clean'], 'platforms' => ['print', 'pdf', 'whatsapp'], 'format_key' => 'a4-portrait', 'margin' => 50, 'popularity' => 90,
 ])->palette(new Palette('#ffffff', '#14202b', '#0f766e', '#e8f3f1', '#566070'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

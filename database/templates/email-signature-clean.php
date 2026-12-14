@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'email-signature-clean', 'name' => 'Email signature',
     'description' => 'A compact signature with logo, name, role and contact lines. Export it as a PNG and paste it into your email settings.',
     'category' => 'identity', 'kind' => 'email-signature',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'tech'], 'purposes' => ['stationery'], 'objectives' => ['trust'],
     'styles' => ['clean', 'corporate'], 'platforms' => ['email'], 'format_key' => 'email-signature', 'margin' => 12, 'popularity' => 75,
     'slot_labels' => ['headline' => 'Your name', 'subheadline' => 'Job title'],

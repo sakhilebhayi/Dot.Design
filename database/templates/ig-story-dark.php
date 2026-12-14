@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ig-story-dark', 'name' => 'Coming soon story',
     'description' => 'A dark teaser story for a launch, an event or a reopening. A ringed picture, a bold "coming soon" line and the date. Good for building anticipation.',
     'category' => 'social', 'kind' => 'instagram-story',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'food', 'tech', 'retail'], 'purposes' => ['event', 'announcement', 'social'], 'objectives' => ['awareness'],
     'styles' => ['dark'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-story', 'popularity' => 80,
 ])->palette(new Palette('#0a0a0f', '#f4f4f6', '#ff6a2b', '#1b1b24', '#9b9bab'))->type(new TypePair('space-grotesk', 'inter', 700, 400));

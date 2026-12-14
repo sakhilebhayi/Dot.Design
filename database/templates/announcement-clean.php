@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'announcement-clean', 'name' => 'Business announcement post',
     'description' => 'A calm square post for news: new opening hours, a new location, a new service. A short label, a headline and a card with the practical details.',
     'category' => 'marketing', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'health', 'food'], 'purposes' => ['announcement'], 'objectives' => ['inform'],
     'styles' => ['clean'], 'platforms' => ['instagram', 'facebook', 'linkedin', 'whatsapp'], 'format_key' => 'instagram-post-square', 'popularity' => 91,
 ])->palette(new Palette('#e8f0ff', '#0e1b3d', '#3b5bdb', '#ffffff', '#4a5878'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

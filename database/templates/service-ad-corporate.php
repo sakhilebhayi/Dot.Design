@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'service-ad-corporate', 'name' => 'Professional services advert',
     'description' => 'A two-column advert: a strong statement on a dark panel and four clear steps on the right. Good for consultants, accountants, contractors and trades that want to look established.',
     'category' => 'marketing', 'kind' => 'flyer',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'construction'], 'purposes' => ['advertise'], 'objectives' => ['leads', 'trust'],
     'styles' => ['corporate'], 'platforms' => ['print', 'email'], 'format_key' => 'a4-portrait', 'popularity' => 82,
 ])->palette(new Palette('#ffffff', '#0f2747', '#1f6fd0', '#eaf1fa', '#f2a900', '', ['ink' => 'primary', 'accent' => 'secondary', 'extra' => 'accent']))->type(new TypePair('montserrat', 'inter', 700, 400));

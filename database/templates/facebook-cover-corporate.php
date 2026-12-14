@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'facebook-cover-corporate', 'name' => 'Page cover banner',
     'description' => 'A cover for your business page. The left side is kept clear for your profile picture, and your name, one line about what you do and your website sit on the right.',
     'category' => 'social', 'kind' => 'facebook-cover',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'tech', 'retail'], 'purposes' => ['advertise'], 'objectives' => ['awareness', 'trust'],
     'styles' => ['corporate'], 'platforms' => ['facebook'], 'format_key' => 'facebook-cover', 'popularity' => 74,
 ])->palette(new Palette('#0f2747', '#ffffff', '#f2a900', '#1c3a63', '#a9c4e8'))->type(new TypePair('montserrat', 'inter', 700, 400));

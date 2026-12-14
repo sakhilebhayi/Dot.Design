@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'linkedin-banner-clean', 'name' => 'Profile banner',
     'description' => 'A wide banner for a LinkedIn profile or company page. The bottom left is left clear for your profile picture; your name, one line and three strengths sit to the right.',
     'category' => 'social', 'kind' => 'linkedin-banner',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'tech'], 'purposes' => ['advertise'], 'objectives' => ['trust', 'awareness'],
     'styles' => ['clean'], 'platforms' => ['linkedin'], 'format_key' => 'linkedin-banner', 'margin' => 40, 'popularity' => 76,
 ])->palette(new Palette('#ffffff', '#101828', '#2563eb', '#eef2ff', '#475467'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

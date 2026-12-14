@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'ig-post-portrait-bold', 'name' => 'Bold offer post',
     'description' => 'A high-impact portrait post for a two-for-one, a discount or a limited deal. Three stacked lines of giant type and a picture of the product.',
     'category' => 'social', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['food', 'retail', 'beauty', 'fitness'], 'purposes' => ['sale', 'social'], 'objectives' => ['sales'],
     'styles' => ['bold'], 'platforms' => ['instagram', 'facebook'], 'format_key' => 'instagram-post-portrait', 'popularity' => 95,
 ])->palette(new Palette('#0b3d2e', '#ffffff', '#d7ff3e', '#14584a', '#0b3d2e'))->type(new TypePair('anton', 'inter', 400, 500));

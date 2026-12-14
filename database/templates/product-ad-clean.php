@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'product-ad-clean', 'name' => 'Product spotlight post',
     'description' => 'A big picture, a short headline and a price. Built to show off one product on Instagram or Facebook. Good for makers, shops and online stores.',
     'category' => 'marketing', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'food'], 'purposes' => ['product'], 'objectives' => ['sales'],
     'styles' => ['clean'], 'platforms' => ['instagram', 'facebook'], 'format_key' => 'instagram-post-portrait', 'popularity' => 93,
 ])->palette(new Palette('#f4f1ec', '#1b1b1b', '#2f6f5e', '#e2ddd3', '#ffffff'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

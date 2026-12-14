@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'certificate-elegant', 'name' => 'Certificate of achievement',
     'description' => 'A formal landscape certificate with a double border, serif lettering, a line for the recipient and two signature lines. Good for courses, competitions, staff awards and completed training.',
     'category' => 'commercial', 'kind' => 'certificate',
+    'standard' => ['stages' => ['manage']],
     'industries' => ['education', 'community', 'fitness'], 'purposes' => ['stationery'], 'objectives' => ['trust'],
     'styles' => ['elegant'], 'platforms' => ['print', 'pdf'], 'format_key' => 'certificate-a4-landscape', 'margin' => 60, 'popularity' => 83,
 ])->palette(new Palette('#fbf8f1', '#26221d', '#7a5a2c', '#efe6d3', '#ffffff'))->type(new TypePair('cormorant-garamond', 'inter', 600, 400));

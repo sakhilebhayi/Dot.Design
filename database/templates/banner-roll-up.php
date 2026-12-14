@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'banner-roll-up', 'name' => 'Roll-up banner',
     'description' => 'A tall 85 by 200 cm pull-up banner for expos, reception areas and pop-up stands. Logo at the top, a big promise, a picture, three points and contact details at eye level below the fold.',
     'category' => 'marketing', 'kind' => 'roll-up-banner',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'events', 'education', 'tech'], 'purposes' => ['advertise', 'event'], 'objectives' => ['awareness', 'leads'],
     'styles' => ['corporate', 'bold'], 'platforms' => ['print'], 'format_key' => 'roll-up-banner', 'popularity' => 72,
 ])->palette(new Palette('#0f2747', '#ffffff', '#f2a900', '#1c3a63', '#a9c4e8'))->type(new TypePair('montserrat', 'inter', 800, 400));

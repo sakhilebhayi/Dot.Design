@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'facebook-post-clean', 'name' => 'Facebook offer post',
     'description' => 'A landscape post split in two: your message on the left and a picture on the right. Works for offers, news and service highlights in the Facebook and LinkedIn feed.',
     'category' => 'social', 'kind' => 'facebook-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'food', 'health'], 'purposes' => ['sale', 'advertise'], 'objectives' => ['sales', 'footfall'],
     'styles' => ['clean'], 'platforms' => ['facebook', 'linkedin'], 'format_key' => 'facebook-post', 'popularity' => 88,
 ])->palette(new Palette('#fffaf0', '#14202b', '#0f766e', '#e0efe9', '#5a6672'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));

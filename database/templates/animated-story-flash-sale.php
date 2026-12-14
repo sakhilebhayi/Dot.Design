@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'animated-story-flash-sale', 'name' => 'Animated flash sale story',
     'description' => 'A five second animated story: words slide in one after another, the badge pops, the price rises and the button pulses. Export it as a video or GIF for stories and status.',
     'category' => 'social', 'kind' => 'instagram-story',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'food'], 'purposes' => ['sale'], 'objectives' => ['sales'],
     'styles' => ['bold', 'dark'], 'platforms' => ['instagram', 'whatsapp', 'tiktok'], 'format_key' => 'instagram-story', 'popularity' => 86,
 ])->palette(new Palette('#111111', '#ffffff', '#ffe14d', '#e4002b', '#262626'))->type(new TypePair('anton', 'inter', 400, 700));

@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'story-coupon-sale', 'name' => 'Coupon story',
     'description' => 'A full-screen story with a tall coupon in the middle: the offer in giant type, one line of terms and a button, on a bright field. Good for flash offers, loyalty rewards and welcome discounts.',
     'category' => 'social', 'kind' => 'instagram-story',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'beauty', 'food', 'fitness'], 'purposes' => ['sale'], 'objectives' => ['sales', 'footfall'],
     'styles' => ['bold', 'playful'], 'platforms' => ['instagram', 'facebook', 'whatsapp'], 'format_key' => 'instagram-story', 'popularity' => 85,
 ])->palette(new Palette('#ffd23f', '#14110f', '#d62839', '#ffffff', '#14110f'))->type(new TypePair('archivo-black', 'inter', 400, 600));

@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'event-poster-dark', 'name' => 'Night event poster',
     'description' => 'A dark, high energy poster for markets, gigs, launches and after-work events. Giant condensed headline, the date in colour and a picture strip. Good for venues, promoters and community events.',
     'category' => 'marketing', 'kind' => 'poster',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['events', 'food', 'community'], 'purposes' => ['event'], 'objectives' => ['awareness', 'footfall'],
     'styles' => ['dark', 'bold'], 'platforms' => ['print', 'instagram'], 'format_key' => 'a3-portrait', 'popularity' => 88,
 ])->palette(new Palette('#0f1115', '#f4f1ea', '#ff5a36', '#1d222b', '#98a1b3'))->type(new TypePair('bebas-neue', 'inter', 400, 400));

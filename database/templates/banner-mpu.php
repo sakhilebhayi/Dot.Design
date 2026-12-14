@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'banner-mpu', 'name' => 'Web rectangle banner',
     'description' => 'A 300 by 250 website advert with a small picture, a two word headline, a price and a button. Works as a side bar or in-article advert.',
     'category' => 'marketing', 'kind' => 'web-banner',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['retail', 'food'], 'purposes' => ['sale', 'product'], 'objectives' => ['sales'],
     'styles' => ['dark', 'bold'], 'platforms' => ['web'], 'format_key' => 'web-banner-medium-rectangle', 'margin' => 14, 'popularity' => 68,
 ])->palette(new Palette('#121212', '#ffffff', '#ffd400', '#262626', '#a8a8a8'))->type(new TypePair('anton', 'inter', 400, 400));

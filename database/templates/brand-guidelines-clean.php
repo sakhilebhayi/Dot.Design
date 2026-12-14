@@ -13,6 +13,7 @@ $t = Template::start([
     'slug' => 'brand-guidelines-clean', 'name' => 'Brand guidelines (4 pages)',
     'description' => 'A four page brand guide: cover, colour palette, typography and logo use. The colour and type pages show the real values this template uses, so edit them to match your own brand, then share the guide with your team and suppliers.',
     'category' => 'identity', 'kind' => 'brand-guidelines',
+    'standard' => ['stages' => ['start']],
     'industries' => ['professional', 'tech', 'retail'], 'purposes' => ['stationery', 'document'], 'objectives' => ['trust', 'inform'],
     'styles' => ['clean'], 'platforms' => ['pdf', 'presentation'], 'format_key' => 'presentation', 'margin' => 110, 'popularity' => 79,
 ])->palette($pal)->type(new TypePair('space-grotesk', 'inter', 700, 400));

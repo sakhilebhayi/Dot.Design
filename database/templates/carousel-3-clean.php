@@ -12,6 +12,7 @@ $t = Template::start([
     'slug' => 'carousel-3-clean', 'name' => 'Three slide carousel',
     'description' => 'A swipe post in three slides: a hook cover, a numbered list of three points and a closing call to action. Swap the words for your own tips, steps or story.',
     'category' => 'social', 'kind' => 'instagram-post',
+    'standard' => ['stages' => ['grow']],
     'industries' => ['professional', 'education', 'retail', 'health'], 'purposes' => ['social'], 'objectives' => ['awareness', 'inform'],
     'styles' => ['clean'], 'platforms' => ['instagram', 'linkedin'], 'format_key' => 'instagram-post-portrait', 'popularity' => 94,
 ])->palette(new Palette('#f5f3ff', '#1e1b4b', '#6d4aff', '#ffffff', '#5b5880'))->type(new TypePair('dm-sans', 'dm-sans', 700, 400));
