@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Studio;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesignTemplate;
 use App\Services\Design\BrandKitService;
 use App\Services\Design\Formats;
 use App\Services\Design\TemplateRepository;
@@ -25,7 +26,7 @@ class TemplateBrowserController extends Controller
         }
 
         // ?template= is the name an InfoDot process step uses (as in Docs, Sheet and Forms); ?open= is the browser's own.
-        return $this->page($request, $start, $kits, $templates, $request->query('open') ?? $request->query('template'));
+        return $this->page($request, $start, $kits, $templates, $request->query('open') ?? $request->query('template'), $json);
     }
 
     /** A template's own address opens the browser with its detail dialog showing. */
@@ -35,7 +36,7 @@ class TemplateBrowserController extends Controller
             return app()->call([$json, 'show'], ['template' => $template]);
         }
 
-        return $this->page($request, $start, $kits, $templates, $template);
+        return $this->page($request, $start, $kits, $templates, $template, $json);
     }
 
     /** Platform labels for the filter (the stored values are lower-case words). */
@@ -45,9 +46,11 @@ class TemplateBrowserController extends Controller
         'email' => 'Email', 'web' => 'Website', 'digital' => 'Digital', 'office' => 'Office',
     ];
 
-    private function page(Request $request, StartScreen $start, BrandKitService $kits, TemplateRepository $templates, mixed $open): View
+    private function page(Request $request, StartScreen $start, BrandKitService $kits, TemplateRepository $templates, mixed $open, TemplateController $json): View
     {
         $groups = app(Formats::class)->grouped();
+        $recent = $templates->recentFor($request->user());
+        $pages = $recent->isEmpty() ? [] : DesignTemplate::query()->whereIn('id', $recent->modelKeys())->get(['id', 'pages', 'width', 'height'])->keyBy('id')->all();
         $kit = $kits->defaultFor($request->user());
 
         return view('design.templates.index', [
@@ -66,6 +69,8 @@ class TemplateBrowserController extends Controller
                     'website' => $kit->website,
                     'contacts' => (array) ($kit->contacts ?? []),
                 ],
+                // "Recently used" (T5): the last templates this person started a design from, with their first page to draw.
+                'recent' => $recent->map(fn (DesignTemplate $t) => $templates->summary($t) + (isset($pages[$t->id]) ? ['preview' => $json->firstPage($pages[$t->id])] : []))->values()->all(),
                 'goals' => collect((array) config('design_brief_flow.goals'))->map(fn ($g) => $g['purpose'])->all(),
                 'urls' => [
                     'templates' => route('design.templates.index'),

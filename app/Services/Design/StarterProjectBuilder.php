@@ -85,7 +85,7 @@ class StarterProjectBuilder
         });
 
         if ($template !== null) {
-            $this->library->recordUse($template);
+            $this->library->recordUse($template, $user);
         }
 
         event(new DesignProjectCreated($project));

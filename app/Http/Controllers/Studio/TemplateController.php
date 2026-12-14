@@ -178,7 +178,8 @@ class TemplateController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function firstPage(DesignTemplate $template): array
+    /** @return array{width: mixed, height: mixed, background: mixed, elements: mixed} */
+    public function firstPage(DesignTemplate $template): array
     {
         $page = (array) (((array) $template->pages)[0] ?? []);
 

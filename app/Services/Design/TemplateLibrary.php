@@ -161,11 +161,21 @@ class TemplateLibrary
         return $template;
     }
 
-    /** Best-effort usage counter: a failure here must never stop someone from creating their design. */
-    public function recordUse(DesignTemplate $template): void
+    /**
+     * Best-effort usage counter, and the person's "Recently used" row (T5): a failure here must never stop someone from
+     * creating their design.
+     */
+    public function recordUse(DesignTemplate $template, ?User $user = null): void
     {
         try {
             DB::table('design_templates')->where('id', $template->id)->increment('uses');
+            if ($user !== null) {
+                DB::table('design_template_uses')->upsert(
+                    [['user_id' => $user->id, 'design_template_id' => $template->id, 'used_at' => now()]],
+                    ['user_id', 'design_template_id'],
+                    ['used_at'],
+                );
+            }
         } catch (\Throwable $e) {
             report($e);
         }
