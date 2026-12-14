@@ -22,7 +22,7 @@ $p->bg('bg');
 $m = $p->m;
 $cw = $p->cw();
 
-$p->text("BUY ONE\nGET ONE\nFREE", $m, $m, $cw, ['font' => 'head', 'size' => 236, 'lh' => 0.93, 'color' => 'accent', 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
+$p->text("TWO\nFOR\nONE", $m, $m, $cw, ['font' => 'head', 'size' => 236, 'lh' => 0.93, 'color' => 'accent', 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
 $p->photo($m, 760, 540, 430, 'photo_1', 'offset', ['name' => 'Product picture', 'accent' => 'accent', 'back' => 'surface']);
 $p->text('This week only. Every flavour, every size.', 650, 770, 354, ['size' => 36, 'weight' => 700, 'lh' => 1.3, 'role' => 'body', 'bind' => 'description', 'name' => 'Description']);
 $p->text('Your Business', 650, 1050, 354, ['size' => 28, 'weight' => 700, 'ls' => 0.1, 'case' => 'upper', 'color' => 'accent', 'role' => 'contact', 'bind' => 'business_name', 'name' => 'Business name']);

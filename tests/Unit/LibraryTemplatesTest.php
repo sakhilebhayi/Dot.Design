@@ -210,6 +210,17 @@ class LibraryTemplatesTest extends TestCase
         }
     }
 
+    /** Owner decision 2026-12-14: the Bold offer post's sample offer does not say "free". */
+    public function test_the_bold_offer_post_does_not_say_free(): void
+    {
+        $t = self::all()['ig-post-portrait-bold'];
+
+        foreach (self::visibleStrings($t) as $s) {
+            $this->assertDoesNotMatchRegularExpression('/\\bfree\\b/i', $s, 'ig-post-portrait-bold: "'.$s.'"');
+        }
+        $this->assertContains("TWO\nFOR\nONE", self::visibleStrings($t));
+    }
+
     public function test_the_required_matrix_of_kinds_is_covered(): void
     {
         $index = require dirname(__DIR__, 2).'/database/templates/_index.php';
