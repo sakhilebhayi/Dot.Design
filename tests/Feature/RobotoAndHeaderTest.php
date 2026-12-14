@@ -321,4 +321,17 @@ class RobotoAndHeaderTest extends TestCase
         $this->assertStringNotContainsString('class="dh-search"', $html);
         $this->assertStringNotContainsString('data-dh-menu-button', $html);
     }
+
+    /**
+     * T7 (Design walk): on a phone the selection strip (the text toolbar) is pinned to the bottom of the canvas, and
+     * toasts sat just above the bottom bar, on top of it, so "Your first design is saved" hid the toolbar until it
+     * was closed. On a phone, toasts now open under the top bar instead.
+     */
+    public function test_on_a_phone_toasts_open_under_the_top_bar_away_from_the_text_toolbar(): void
+    {
+        $studio = (string) file_get_contents(resource_path('css/studio.css'));
+
+        $this->assertStringContainsString('.st-toasts { top: calc(var(--dot-header-offset, 0px) + var(--st-top-h) + env(safe-area-inset-top) + var(--lt-space-2)); bottom: auto;', $studio);
+        $this->assertStringNotContainsString('.st-toasts { bottom: calc(5rem + env(safe-area-inset-bottom));', $studio);
+    }
 }
