@@ -56,7 +56,7 @@ $p = $t->page();
 $t->name($p, 'Contact');
 $p->bg('ink');
 $p->text("Let's talk about\nyour next project", $m, 70, 520, ['font' => 'head', 'size' => 44, 'lh' => 1.1, 'ls' => -0.01, 'color' => 'bg', 'role' => 'headline', 'name' => 'Closing headline']);
-$p->button('Book a free consultation', $m, 230, 280, 54, 'extra', 'ink', ['size' => 14, 'radius' => 6, 'font' => 'head']);
+$p->button('Book a consultation', $m, 230, 280, 54, 'extra', 'ink', ['size' => 14, 'radius' => 6, 'font' => 'head']);
 $p->rect(560, 70, 242, 330, 'surface', ['name' => 'Picture backing', 'radius' => 8]);
 $p->image(560, 70, 242, 330, ['bind' => 'photo_2', 'name' => 'Closing picture', 'radius' => 8]);
 $p->contactList([['phone', Sample::PHONE, 'phone', 'phone'], ['mail', Sample::EMAIL, 'email', 'email'], ['globe', Sample::WEBSITE, 'website', 'website'], ['pin', Sample::ADDRESS, 'address', 'address']], $m, 400, 440, 14, 'bg', 'extra', 1.1);

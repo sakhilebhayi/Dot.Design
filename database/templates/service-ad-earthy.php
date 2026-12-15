@@ -28,7 +28,7 @@ $p->icon('leaf', 1038, 488, 44, 'bg', ['name' => 'Leaf icon']);
 $p->text('Your Business', $m, $m, 420, ['size' => 20, 'weight' => 700, 'ls' => 0.12, 'case' => 'upper', 'color' => 'extra', 'role' => 'contact', 'bind' => 'business_name', 'name' => 'Business name']);
 $p->text("Care for your\ngarden, all year", $m, 112, 580, ['font' => 'head', 'size' => 60, 'lh' => 1.04, 'ls' => -0.02, 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
 $p->text('Lawns, beds, pruning and clean ups by a friendly local team.', $m, 270, 480, ['size' => 26, 'lh' => 1.4, 'role' => 'body', 'bind' => 'description', 'name' => 'Description']);
-$p->button('Call for a free quote', $m, 430, 330, 66, 'accent', 'bg', ['size' => 22, 'bind' => 'cta']);
+$p->button('Call for a quote', $m, 430, 330, 66, 'accent', 'bg', ['size' => 22, 'bind' => 'cta']);
 $p->text(Sample::PHONE, $m + 360, 450, 200, ['font' => 'head', 'size' => 26, 'role' => 'contact', 'bind' => 'phone', 'name' => 'Phone number']);
 $p->text(Sample::WEBSITE, $m, 534, 480, ['size' => 20, 'weight' => 600, 'role' => 'contact', 'bind' => 'website', 'name' => 'Website']);
 

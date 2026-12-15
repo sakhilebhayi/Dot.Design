@@ -40,6 +40,6 @@ foreach ($svc as $i => [$ic, $title, $text, $price]) {
     });
 }
 $p->contactRow([['phone', Sample::PHONE, 'phone', 'phone'], ['mail', Sample::EMAIL, 'email', 'email']], $m, 730, $cw, 11, 'ink', 'accent');
-$p->text('All prices exclude VAT. Quotations are free.', $m, 760, $cw, ['size' => 10, 'color' => 'ink', 'role' => 'body', 'bind' => 'description', 'name' => 'Note']);
+$p->text('All prices exclude VAT. Quotations carry no obligation.', $m, 760, $cw, ['size' => 10, 'color' => 'ink', 'role' => 'body', 'bind' => 'description', 'name' => 'Note']);
 
 return $t->done();

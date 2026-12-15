@@ -49,7 +49,7 @@ $p->text('Full time, Monday to Saturday, at our Main Street shop', $m, 516, $cw,
 // What the job asks for, beside a picture of the team or the shop.
 $col = ($cw - 30) * 0.56;
 $p->text('What you need', $m, 600, $col, ['font' => 'head', 'size' => 26, 'lh' => 1.1, 'role' => 'subhead', 'name' => 'Requirements heading']);
-$p->text("• Matric, and a year in retail\n• Friendly and patient with customers\n• Confident with a till and cash\n• Free to work on Saturdays", $m, 646, $col, ['size' => 23, 'lh' => 1.5, 'role' => 'body', 'bind' => 'description', 'name' => 'What the job asks for']);
+$p->text("• Matric, and a year in retail\n• Friendly and patient with customers\n• Confident with a till and cash\n• Can work on Saturdays", $m, 646, $col, ['size' => 23, 'lh' => 1.5, 'role' => 'body', 'bind' => 'description', 'name' => 'What the job asks for']);
 $p->photo($m + $col + 30, 600, $cw - $col - 30 - 14, 250, 'photo_1', 'offset', ['name' => 'Team picture']);
 
 // When to apply by, and how.
