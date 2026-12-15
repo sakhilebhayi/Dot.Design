@@ -73,7 +73,7 @@ foreach ($svc as $i => [$ic, $title, $text]) {
     });
 }
 $p->rect($m, 700, $cw, 5, 'extra', ['name' => 'Gold rule']);
-$p->text('Every quotation is free and without obligation.', $m, 722, $cw, ['font' => 'head', 'size' => 18, 'italic' => true, 'color' => 'accent', 'role' => 'body', 'name' => 'Closing line']);
+$p->text('Every quotation comes without obligation.', $m, 722, $cw, ['font' => 'head', 'size' => 18, 'italic' => true, 'color' => 'accent', 'role' => 'body', 'name' => 'Closing line']);
 
 // 4 Back cover
 $p = $t->page();

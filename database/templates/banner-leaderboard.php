@@ -21,7 +21,7 @@ $p = $t->page();
 $p->bg('bg');
 $p->rect(0, 0, 172, 90, 'accent', ['name' => 'Name block']);
 $p->text('Your Business', 14, 8, 146, ['font' => 'head', 'size' => 15, 'color' => 'extra', 'lh' => 1.15, 'valign' => 'middle', 'h' => 74, 'role' => 'logo', 'bind' => 'business_name', 'name' => 'Business name']);
-$p->text('Free delivery on orders over R500', 194, 8, 340, ['font' => 'head', 'size' => 22, 'lh' => 1.1, 'valign' => 'middle', 'h' => 74, 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
+$p->text('Delivery included over R500', 194, 8, 340, ['font' => 'head', 'size' => 22, 'lh' => 1.1, 'valign' => 'middle', 'h' => 74, 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
 $p->button('Shop now', 560, 22, 150, 46, 'ink', 'bg', ['size' => 16, 'radius' => 4, 'weight' => 800]);
 
 return $t->done();

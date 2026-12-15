@@ -41,7 +41,7 @@ foreach ($pts as [$ic, $label]) {
     });
     $y += 62;
 }
-$p->button('Book a free consultation', $m, 596, 250, 46, 'accent', 'bg', ['size' => 13, 'radius' => 6, 'font' => 'head']);
+$p->button('Book a consultation', $m, 596, 250, 46, 'accent', 'bg', ['size' => 13, 'radius' => 6, 'font' => 'head']);
 
 $p->rect(0, 738, $p->w, 104, 'ink', ['name' => 'Contact bar']);
 $p->contactRow([['phone', Sample::PHONE, 'phone', 'phone'], ['mail', Sample::EMAIL, 'email', 'email']], $m, 770, $cw, 12, 'bg', 'extra');

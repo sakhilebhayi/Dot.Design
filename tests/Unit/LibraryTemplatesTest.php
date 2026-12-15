@@ -221,6 +221,16 @@ class LibraryTemplatesTest extends TestCase
         $this->assertContains("TWO\nFOR\nONE", self::visibleStrings($t));
     }
 
+    /** Owner rule: no template's sample copy says "free" (it reads as a price promise on every design made from it). */
+    public function test_no_template_says_free(): void
+    {
+        foreach (self::all() as $key => $t) {
+            foreach (self::visibleStrings($t) as $s) {
+                $this->assertDoesNotMatchRegularExpression('/\\bfree\\b/i', $s, $key.': "'.$s.'"');
+            }
+        }
+    }
+
     public function test_the_required_matrix_of_kinds_is_covered(): void
     {
         $index = require dirname(__DIR__, 2).'/database/templates/_index.php';

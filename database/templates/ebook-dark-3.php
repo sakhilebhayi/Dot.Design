@@ -29,7 +29,7 @@ $p->text('Your Business', $m, $m, $cw, ['size' => 10, 'weight' => 600, 'ls' => 0
 $p->text("The small\nbusiness\nguide", $m, 120, $cw, ['font' => 'head', 'size' => 62, 'lh' => 1.04, 'ls' => -0.02, 'role' => 'headline', 'bind' => 'headline', 'name' => 'Title']);
 $p->rect($m, 340, 64, 5, 'accent', ['name' => 'Accent bar']);
 $p->text('Simple steps to get found, get chosen and get paid', $m, 362, 300, ['size' => 14, 'color' => 'extra', 'lh' => 1.5, 'role' => 'body', 'bind' => 'subheadline', 'name' => 'Subtitle']);
-$p->text('A free guide', $m, $p->bottom() - 24, $cw, ['font' => 'head', 'size' => 14, 'italic' => true, 'color' => 'accent', 'role' => 'body', 'name' => 'Edition line']);
+$p->text('A practical guide', $m, $p->bottom() - 24, $cw, ['font' => 'head', 'size' => 14, 'italic' => true, 'color' => 'accent', 'role' => 'body', 'name' => 'Edition line']);
 
 // Contents
 $p = $t->page();

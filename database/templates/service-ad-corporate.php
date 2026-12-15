@@ -33,7 +33,7 @@ $w = $p->w - $x - $m;
 $p->text('How we work', $x, 56, $w, ['font' => 'head', 'size' => 26, 'role' => 'subhead', 'bind' => 'tagline', 'name' => 'Section heading']);
 $p->rect($x, 100, 48, 5, 'accent', ['name' => 'Heading underline']);
 $steps = [
-    ['phone-call', 'Free consultation', 'A no obligation chat to understand what you need.'],
+    ['phone-call', 'First consultation', 'A no obligation chat to understand what you need.'],
     ['document', 'Clear proposal', 'A written scope, timeline and fixed price.'],
     ['hammer', 'Careful delivery', 'An experienced team that keeps you updated.'],
     ['headset', 'Ongoing support', 'Help whenever you need it after the job is done.'],
@@ -49,6 +49,6 @@ foreach ($steps as [$ic, $title, $text]) {
     });
     $y += 134;
 }
-$p->button('Request a free quote', $x, 690, $w, 52, 'accent', 'bg', ['size' => 16, 'radius' => 6, 'font' => 'head']);
+$p->button('Request a quote', $x, 690, $w, 52, 'accent', 'bg', ['size' => 16, 'radius' => 6, 'font' => 'head']);
 
 return $t->done();

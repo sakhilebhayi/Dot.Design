@@ -28,7 +28,7 @@ $p->rect($m, $m + 38, 70, 6, 'accent', ['name' => 'Accent bar']);
 $p->text("NIGHT\nMARKET", $m, 135, $cw, ['font' => 'head', 'size' => 262, 'lh' => 0.84, 'role' => 'headline', 'bind' => 'headline', 'name' => 'Headline']);
 $p->text('Saturday 21 November', $m, 590, $cw - 220, ['font' => 'head', 'size' => 52, 'color' => 'accent', 'lh' => 1, 'role' => 'subhead', 'bind' => 'date', 'name' => 'Date']);
 $p->text('From 5pm until late', $m, 650, $cw * 0.6, ['size' => 24, 'weight' => 600, 'role' => 'body', 'bind' => 'time', 'name' => 'Time']);
-$p->text("FREE\nENTRY", $p->right() - 200, 585, 200, ['font' => 'head', 'size' => 62, 'lh' => 0.95, 'align' => 'right', 'role' => 'price', 'bind' => 'price', 'name' => 'Entry price']);
+$p->text("R50\nENTRY", $p->right() - 200, 585, 200, ['font' => 'head', 'size' => 62, 'lh' => 0.95, 'align' => 'right', 'role' => 'price', 'bind' => 'price', 'name' => 'Entry price']);
 $p->photo($m, 735, $cw - 14, 250, 'photo_1', 'tab', ['name' => 'Main picture']);
 $p->contactRow([['pin', Sample::ADDRESS, 'address', 'address'], ['globe', Sample::WEBSITE, 'website', 'website']], $m, 1060, $cw, 19, 'ink', 'accent');
 $p->text('@yourbusiness', $m, 1105, $cw, ['size' => 19, 'color' => 'extra', 'role' => 'contact', 'bind' => 'social_handle', 'name' => 'Social handle']);
