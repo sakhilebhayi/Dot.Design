@@ -28,7 +28,7 @@
                     $kf = $kit['fonts'];
                 @endphp
                 <li class="br-kit" data-kit-id="{{ $kit['id'] }}" data-kit-name="{{ $kit['name'] }}">
-                    <a class="br-kit__sheet" href="{{ route('design.brand.edit', $kit['id']) }}" aria-label="Open {{ $kit['name'] }}">
+                    <a class="br-kit__sheet" href="{{ route('design.brand.edit', $kit['id']) }}" aria-label="Open {{ $kit['name'] }}, fonts {{ \App\Support\Ui\FontManifest::label($kit['fonts']['heading'] ?? 'inter') }} and {{ \App\Support\Ui\FontManifest::label($kit['fonts']['body'] ?? 'inter') }}">
                         <span class="br-kit__stage">
                             <span class="br-kit__paper lt-frame lt-crop lt-crop--link" style="--w: 4; --h: 3">
                                 @if ($logo && ($logo['asset']['url'] ?? null))

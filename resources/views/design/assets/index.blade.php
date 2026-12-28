@@ -43,7 +43,7 @@
         </aside>
 
         <div class="as-main">
-            <div class="lt-toolbar as-toolbar" role="search">
+            <div class="lt-toolbar as-toolbar" role="search" aria-label="Your pictures">
                 <div class="lt-toolbar__search"><x-dot.filter-search name="q" id="as-search" data-f="q" placeholder="Search by name" label="Search pictures by name" maxlength="100" /></div>
                 <div class="lt-toolbar__filters">
                     <label class="as-filter"><span class="lt-sr">Type</span><select class="lt-select" data-f="type" aria-label="Type"><option value="">Any type</option><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>

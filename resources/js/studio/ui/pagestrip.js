@@ -15,7 +15,7 @@ export function createPageStrip(ctx, shell) {
     const cache = new WeakMap(); // page object -> svg node (already rendered)
     const items = new Map();     // page id -> {li, btn, thumb, lastPage}
     const list = h('ol', { class: 'st-pagelist', attrs: { 'aria-label': 'Pages' } });
-    const addBtn = h('button', { class: 'st-pageadd', attrs: { type: 'button', 'aria-label': 'Add a page', 'data-tip': 'Add a page', 'data-tip-side': 'top' }, onClick: () => addPage() }, icon('plus'), h('span', { class: 'st-pageadd__label', text: 'Add page' }));
+    const addBtn = h('button', { class: 'st-pageadd', attrs: { type: 'button', 'aria-label': 'Add page', 'data-tip': 'Add page', 'data-tip-side': 'top' }, onClick: () => addPage() }, icon('plus'), h('span', { class: 'st-pageadd__label', text: 'Add page' }));
     const toggle = h('button', { class: 'st-pages__toggle lt-icon-btn', attrs: { type: 'button', 'aria-label': 'Show or hide pages', 'aria-expanded': 'true' }, onClick: () => { const c = strip.classList.toggle('is-collapsed'); toggle.setAttribute('aria-expanded', String(!c)); } }, icon('chevron-down'));
     strip.append(list, h('div', { class: 'st-pages__end' }, addBtn, toggle));
     if (ctx.readOnly) addBtn.hidden = true;

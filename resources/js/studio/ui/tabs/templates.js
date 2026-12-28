@@ -27,8 +27,9 @@ export function mountTemplates(el, ctx) {
 
     function card(t) {
         const frame = h('span', { class: 'st-card__frame lt-frame', vars: { w: t.preview ? t.preview.width : t.width, h: t.preview ? t.preview.height : t.height } });
-        const b = h('button', { class: 'st-card', attrs: { type: 'button', 'aria-label': `${t.name}, ${t.page_count > 1 ? t.page_count + ' pages, ' : ''}${t.width} by ${t.height}` }, onClick: () => openDetail(t) },
-            frame, h('span', { class: 'st-card__name', text: t.name }), h('span', { class: 'st-card__meta', text: (t.format_label || '') + (t.page_count > 1 ? ' - ' + t.page_count + ' pages' : '') }));
+        const meta = (t.format_label || '') + (t.page_count > 1 ? ' - ' + t.page_count + ' pages' : '');
+        const b = h('button', { class: 'st-card', attrs: { type: 'button', 'aria-label': [t.name, meta, `${t.width} by ${t.height}`].filter(Boolean).join(', ') }, onClick: () => openDetail(t) },
+            frame, h('span', { class: 'st-card__name', text: t.name }), h('span', { class: 'st-card__meta', text: meta }));
         if (t.preview) whenVisible(b, () => renderer.draw(frame, t.preview), el.closest('.st-panel__body'));
         return b;
     }

@@ -36,9 +36,9 @@
     <div class="lt-shell">
         <aside class="lt-rail" aria-label="Dot.Design">
             @if ($team && $teamSettings)
-                <a href="{{ $teamSettings }}" class="lt-workspace__btn" aria-label="Workspace settings: {{ $team->name }}">
+                <a href="{{ $teamSettings }}" class="lt-workspace__btn">
                     <x-ds.avatar :name="$team->name" size="sm" />
-                    <span class="lt-workspace__name"><b>{{ $team->name }}</b><small>{{ $team->personal_team ? 'Personal workspace' : 'Workspace' }}</small></span>
+                    <span class="lt-workspace__name"><b>{{ $team->name }}</b><small>{{ $team->personal_team ? 'Personal workspace' : 'Workspace' }}</small></span><span class="lt-sr">, settings</span>
                 </a>
             @endif
 

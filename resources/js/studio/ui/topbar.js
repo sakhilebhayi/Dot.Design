@@ -141,7 +141,7 @@ export function createTopbar(ctx, shell, { onPreview, openShortcuts }) {
     ], { label: 'Zoom' }));
     const fitBtn = h('button', { class: 'lt-icon-btn st-top__fit', attrs: { type: 'button', 'aria-label': 'Fit the page to the screen', 'data-tip': tipWithKeys('Fit to screen', 'shift+1'), 'data-tip-side': 'bottom' }, onClick: () => studio.viewport.fit() }, icon('fullscreen'));
     const zoom = h('div', { class: 'st-top__group st-zoom' }, zOut, zoomBtn, zIn, fitBtn);
-    const renderZoom = () => { zoomLabel.textContent = Math.round(studio.viewport.zoom * 100) + '%'; };
+    const renderZoom = () => { zoomLabel.textContent = Math.round(studio.viewport.zoom * 100) + '%'; zoomBtn.setAttribute('aria-label', `Zoom, ${zoomLabel.textContent}`); };
     ctx.on('viewport', renderZoom); renderZoom();
 
     // ---- mode + preview ---------------------------------------------------------------------------

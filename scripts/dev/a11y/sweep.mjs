@@ -25,6 +25,16 @@ const HEIGHT = { 1440: 900, 768: 1024, 390: 844 };
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 // The artwork is the user's work, not the interface: its colours and text are theirs. Axe still checks everything around it.
 const ARTWORK = [['.studio-stage'], ['.br-prev__frame'], ['.st-card__frame'], ['.lt-frame']];
+// Axe reads the words inside a picture of a design (and an "Aa" font sample) as the label of the button that holds it. For this
+// one rule, judge the label again without those pictures; a control whose own words are missing from its name still fails.
+const PICTURES = [...ARTWORK.flat(), '.br-kit__aa', '.st-page__thumb', '.cf-tcard__stage'].join(',');
+const ownWordsNamed = `((node) => {
+    const el = document.querySelector(node.target[0]); if (!el || !el.hasAttribute('aria-label')) return false;
+    const tidy = (s) => ' ' + s.normalize('NFKD').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim() + ' ';
+    const words = []; const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const p = walk.currentNode.parentElement; if (!p.closest(${JSON.stringify(PICTURES)}) && p.checkVisibility()) words.push(walk.currentNode.data); }
+    const own = tidy(words.join(' ')); return own.trim() === '' || tidy(el.getAttribute('aria-label')).includes(own);
+})`;
 const IMPACT = { critical: 4, serious: 3, moderate: 2, minor: 1 };
 
 try { execFileSync('php', [new URL('./render-errors.php', import.meta.url).pathname], { stdio: 'ignore' }); } catch { /* errors scenarios will report the gap */ }
@@ -60,7 +70,7 @@ try {
                     await c.sleep(150);
                     await c.eval('typeof axe') !== 'object' && await c.injectAxe();
                     const res = await c.eval(`axe.run({ include: [document], exclude: ${JSON.stringify(ARTWORK)} }, { runOnly: { type: 'tag', values: ${JSON.stringify(AXE_TAGS)} }, resultTypes: ['violations', 'incomplete'] }).then(r => ({
-                        v: r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes.slice(0, 3).map(n => ({ target: n.target.join(' '), html: n.html.slice(0, 140), why: (n.any.concat(n.all, n.none)[0] || {}).message, related: ((n.any.concat(n.all, n.none)[0] || {}).relatedNodes || []).slice(0, 2).map((x) => x.html.slice(0, 100)) })) })),
+                        v: r.violations.map(v => v.id === 'label-content-name-mismatch' ? { ...v, nodes: v.nodes.filter((n) => !${ownWordsNamed}(n)) } : v).filter((v) => v.nodes.length).map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes.slice(0, 3).map(n => ({ target: n.target.join(' '), html: n.html.slice(0, 140), why: (n.any.concat(n.all, n.none)[0] || {}).message, related: ((n.any.concat(n.all, n.none)[0] || {}).relatedNodes || []).slice(0, 2).map((x) => x.html.slice(0, 100)) })) })),
                         inc: r.incomplete.filter(i => i.id === 'color-contrast').reduce((a, i) => a + i.nodes.length, 0) }))`);
                     row.violations = res.v; row.incomplete = res.inc;
                     row.overflowX = await c.eval('document.documentElement.scrollWidth > document.documentElement.clientWidth + 1');

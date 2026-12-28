@@ -37,7 +37,7 @@ export function mountFonts(host, ctx) {
 
     function pairing(p) {
         const on = FONT_SLOTS.every((s) => ctx.state.fonts[s] === p[s]);
-        const b = el('button', { type: 'button', class: 'br-pair', 'aria-pressed': on ? 'true' : 'false', disabled: !ctx.canEdit, 'aria-label': `${p.label}: ${fontLabel(p.heading)} with ${fontLabel(p.body)}`, onclick: () => {
+        const b = el('button', { type: 'button', class: 'br-pair', 'aria-pressed': on ? 'true' : 'false', disabled: !ctx.canEdit, 'aria-label': `${p.label}, Body text in ${fontLabel(p.body)}, ${fontLabel(p.heading)} and ${fontLabel(p.body)}`, onclick: () => {
             ctx.state.fonts = { heading: p.heading, body: p.body, accent: p.accent };
             ctx.change(); renderSlots(); ensure([p.heading, p.body, p.accent]);
         } }, [
