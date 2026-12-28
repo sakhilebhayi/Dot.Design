@@ -78,7 +78,7 @@ class VersionService
             }
 
             return $version;
-        });
+        }, PageStore::TRIES);
     }
 
     private function lockProject(DesignProject $project): void
@@ -102,7 +102,7 @@ class VersionService
                 ->exists();
 
             return $recent ? null : $this->snapshot($project, 'auto', $user);
-        });
+        }, PageStore::TRIES);
     }
 
     /**
@@ -174,7 +174,7 @@ class VersionService
             ]);
 
             return $before;
-        });
+        }, PageStore::TRIES);
     }
 
     /**

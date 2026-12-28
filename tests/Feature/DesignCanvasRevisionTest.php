@@ -9,11 +9,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\KnowsTheDatabase;
 use Tests\Support\ReadsEditorBoot;
 use Tests\TestCase;
 
 class DesignCanvasRevisionTest extends TestCase
 {
+    use KnowsTheDatabase;
     use ReadsEditorBoot;
     use RefreshDatabase;
 
@@ -121,7 +123,7 @@ class DesignCanvasRevisionTest extends TestCase
 
         $this->save($user, $project, $canvas, ['revision' => 1, 'elements' => []])->assertOk();
 
-        $updates = collect(DB::getQueryLog())->pluck('query')->filter(fn ($q) => str_starts_with($q, 'update "design_canvases"'));
+        $updates = collect(DB::getQueryLog())->pluck('query')->map(self::plainSql(...))->filter(fn ($q) => str_starts_with($q, 'update "design_canvases"'));
         $this->assertCount(1, $updates);
         $this->assertStringContainsString('"revision" = ?', $updates->first(), 'the update is conditional on the revision the client saw');
         $this->assertStringContainsString('"id" = ?', $updates->first());

@@ -119,6 +119,7 @@ $run = function (array $jobs): array {
 };
 $owner = User::factory()->withPersonalTeam()->create();
 $team = Team::forceCreate(['user_id' => $owner->id, 'name' => 'Race', 'personal_team' => false]);
+DB::table('team_user')->where('team_id', $team->id)->delete(); // a made-up row may already carry this number: the table has no foreign keys
 $make = function () use ($owner, $team): DesignProject {
     $project = new DesignProject(['user_id' => $owner->id, 'name' => 'Race', 'type' => 'graphic', 'width' => 1200, 'height' => 628, 'unit' => 'px']);
     $project->forceFill(['visibility' => 'team', 'team_id' => $team->id])->save();

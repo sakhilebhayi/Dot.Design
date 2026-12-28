@@ -118,7 +118,7 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - **`users`**: id integer, name varchar, email varchar, email_verified_at timestamp?, password varchar, remember_token varchar?, current_team_id integer?, profile_photo_path varchar?, created_at timestamp?, updated_at timestamp?, two_factor_secret text?, two_factor_recovery_codes text?, two_factor_confirmed_at timestamp?, is_platform_operator boolean, infodot_user_uuid varchar?
   - indexes: unique (email); unique (infodot_user_uuid)
 
-#### Migration files (39)
+#### Migration files (40)
 
 - `0001_01_01_000000_create_users_table`
 - `0001_01_01_000001_create_cache_table`
@@ -159,4 +159,5 @@ Checked 2026-11-09 on PostgreSQL 16 with 2,000 projects, 2,666 pages, 500 assets
 - `2026_11_30_000003_index_ai_generation_logs`
 - `2026_12_13_100000_add_standard_to_design_templates`
 - `2026_12_17_000001_create_design_template_uses_table`
+- `2026_12_28_190000_make_room_for_long_text_on_mariadb`
 <!-- END GENERATED: schema -->

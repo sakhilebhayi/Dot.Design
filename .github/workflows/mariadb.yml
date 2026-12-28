@@ -147,6 +147,14 @@ jobs:
           printf 'DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=design\nDB_USERNAME=root\nDB_PASSWORD=\n' > "$HOME/deploy/app/.env"
           DEPLOY_PATH="$HOME/deploy/app" OUT="$COPY" php < scripts/deploy/mariadb-copy.php
           [ "$(stat -c %a "$COPY")" = 600 ]
+          cp "$HOME/deploy/app/.env" .env.kept; mv .env .env.ci; mv .env.kept .env
+          scripts/ops/backup.sh --db-only --dir "$HOME/nightly"
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=wrong/' .env
+          if scripts/ops/backup.sh --db-only --dir "$HOME/nightly"; then echo "::error::a failed backup said it succeeded"; exit 1; fi
+          mv .env.ci .env
+          sql -e "create database nightly"; gunzip -c "$HOME"/nightly/db-*.sql.gz | sql nightly
+          for t in $(cut -f1 before.txt | sed 's/^design\.//'); do sql -N nightly -e "checksum table \`$t\`"; done | sed 's/^nightly\./design./' | diff before.txt -
+          echo "NIGHTLY COPY: the same"
           sql -e "drop database design; create database design"
           if php artisan migrate:status >/dev/null 2>&1; then echo "::error::the database was not lost"; exit 1; fi
           gunzip -c "$COPY" | sql design

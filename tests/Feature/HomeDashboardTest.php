@@ -12,11 +12,13 @@ use App\Models\User;
 use App\Support\Ui\HomeSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\KnowsTheDatabase;
 use Tests\TestCase;
 
 /** R-51: the home screen states what is waiting, lists a bounded ledger, and keeps the one primary action per role. */
 class HomeDashboardTest extends TestCase
 {
+    use KnowsTheDatabase;
     use RefreshDatabase;
 
     /** @return array{0: Team, 1: User, 2: User, 3: User} workspace, owner, editor, reviewer */
@@ -135,7 +137,7 @@ class HomeDashboardTest extends TestCase
         $this->actingAs($owner);
         DB::enableQueryLog();
         $this->get('/dashboard')->assertOk();
-        $queries = collect(DB::getQueryLog())->pluck('query');
+        $queries = collect(DB::getQueryLog())->pluck('query')->map(self::plainSql(...));
 
         $this->assertFalse($queries->contains(fn ($q) => str_starts_with($q, 'select count(*) as aggregate from "design_canvases"')), 'canvas totals are no longer counted');
         $this->assertFalse($queries->contains(fn ($q) => str_contains($q, 'ai_generation')), 'the AI log is not read by the home screen');

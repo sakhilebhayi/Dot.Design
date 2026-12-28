@@ -181,6 +181,9 @@ class DesignAsset extends Model
     public function deleteUnlessPlacedSince(\DateTimeInterface $since): bool
     {
         return DB::transaction(function () use ($since): bool {
+            // A save that places this picture holds it until it is done, so this waits for it and then finds its page below.
+            self::withoutGlobalScopes()->whereKey($this->id)->lockForUpdate()->first();
+
             foreach ($this->pagesInReach()->where('updated_at', '>=', $since)->lazyById() as $page) {
                 if ($this->isPlacedOn($page)) {
                     return false;

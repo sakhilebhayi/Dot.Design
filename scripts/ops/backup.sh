@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dot.Design backup: the database (SQLite, as in production, or PostgreSQL) and the private design assets, with retention.
+# Dot.Design backup: the database (SQLite, as in production, MariaDB or PostgreSQL) and the private design assets, with retention.
 #
 #   scripts/ops/backup.sh [--db-only] [--dir DIR] [--keep N]
 #
@@ -7,6 +7,8 @@
 #   db-<UTC>.sqlite        SQLite (production): a consistent copy by VACUUM INTO (safe while the site writes, WAL
 #                          included), checked with PRAGMA integrity_check. Restore: php artisan down; cp it over the
 #                          DB_DATABASE file; rm -f <file>-wal <file>-shm; php artisan up
+#   db-<UTC>.sql.gz        MariaDB: scripts/deploy/mariadb-copy.php, read back to the end with every table in it. Restore: php
+#                          artisan down; gunzip -c <copy> | mariadb <an empty database>; php artisan up
 #   db-<UTC>.dump          PostgreSQL: pg_dump custom format (restore with pg_restore), checked with pg_restore --list
 #   assets-<UTC>.tar.gz    storage/app/private/design-assets: every uploaded picture AND every project thumbnail
 #                          (both live on the private design_assets disk), checked with tar -t
@@ -53,7 +55,10 @@ case "$DBC" in
   pgsql)
     command -v pg_dump >/dev/null 2>&1 || fail "pg_dump is not installed for this account"
     command -v pg_restore >/dev/null 2>&1 || fail "pg_restore is not installed for this account (needed to verify the dump)" ;;
-  *) fail "DB_CONNECTION is '$DBC'; this script backs up sqlite or pgsql" ;;
+  mysql|mariadb)
+    command -v php >/dev/null 2>&1 || fail "php is not on the PATH (needed to copy the MariaDB database)"
+    command -v mariadb-dump >/dev/null 2>&1 || fail "mariadb-dump is not installed for this account" ;;
+  *) fail "DB_CONNECTION is '$DBC'; this script backs up sqlite, mysql, mariadb or pgsql" ;;
 esac
 
 umask 077
@@ -94,6 +99,12 @@ if [ "$DBC" = "sqlite" ]; then
   [ -s "$DB_FILE.partial" ] || fail "the SQLite copy is empty"
   mv "$DB_FILE.partial" "$DB_FILE"
   ( cd "$DEST" && sha "db-$STAMP.sqlite" > "db-$STAMP.sqlite.sha256" )
+elif [ "$DBC" != "pgsql" ]; then
+  DB_FILE="$DEST/db-$STAMP.sql.gz"
+  PARTIALS+=("$DB_FILE.partial")
+  DEPLOY_PATH="$APP" OUT="$DB_FILE.partial" php "$APP/scripts/deploy/mariadb-copy.php" > /dev/null || fail "the MariaDB copy failed"
+  mv "$DB_FILE.partial" "$DB_FILE"
+  ( cd "$DEST" && sha "db-$STAMP.sql.gz" > "db-$STAMP.sql.gz.sha256" )
 else
   DB_FILE="$DEST/db-$STAMP.dump"
   PARTIALS+=("$DB_FILE.partial")
@@ -137,6 +148,7 @@ prune() {
 }
 prune 'db-*.dump'
 prune 'db-*.sqlite'
+prune 'db-*.sql.gz'
 prune 'assets-*.tar.gz'
 
 # ---- optional off-account copy (nothing is deleted over there)

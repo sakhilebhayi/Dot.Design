@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -108,6 +109,9 @@ class DesignCanvasPageNumberTest extends TestCase
 
         $migration = require database_path('migrations/2026_10_18_000002_add_unique_page_number_to_design_canvases.php');
         $migration->down();
+        if (DB::getDriverName() !== 'sqlite') {
+            RefreshDatabaseState::$migrated = false; // changing a table keeps this test's rows on MariaDB, so the next test starts from new tables
+        }
 
         // Legacy data produced by the old race: two pages numbered 1, plus a 3.
         foreach ([1, 3] as $n) {
