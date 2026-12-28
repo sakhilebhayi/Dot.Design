@@ -1,10 +1,10 @@
-_Last updated: 30 November 2026_
+_Last updated: 29 December 2026_
 
-This Privacy Policy explains how **BluePin Inc** ("BluePin", "we", "us", "our"), the company responsible for Dot.Design, collects, uses, stores, and shares personal information when you use Dot.Design and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
+This Privacy Policy explains how **BluePin Media, trading as BluPin Inc** ("BluPin", "we", "us", "our"), the company responsible for Dot.Design, collects, uses, stores, and shares personal information when you use Dot.Design and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
 
 ## 1. Who we are
 
-BluePin Inc is the responsible party for the personal information Dot.Design processes. Our Information Officer can be reached at [privacy@infodot.co.za](mailto:privacy@infodot.co.za) for any question, request, or concern about your personal information.
+BluePin Media is the responsible party for the personal information Dot.Design processes. Our Information Officer can be reached at [privacy@infodot.co.za](mailto:privacy@infodot.co.za) for any question, request, or concern about your personal information.
 
 ## 2. What we collect
 
@@ -36,7 +36,7 @@ The design assistant is optional. When you use it, what you typed, a summary of 
 
 ## 6. Other Dot platforms
 
-Dot.Design is part of the Dot Ecosystem, and some information is exchanged with other Dot platforms run by BluePin:
+Dot.Design is part of the Dot Ecosystem, and some information is exchanged with other Dot platforms run by BluPin:
 
 - **InfoDot** signs you in and tells us which workspaces you belong to.
 - **Notifications**: when someone comments on your design, mentions you, asks you to review, decides on your review request or gives you access to a design, Dot.Design shows it under the bell and emails you (you can turn the email off in Studio settings). If your business turns on **Dot.Notify**, Dot.Notify sends the email for comments and reviews instead; it receives your email address, the design's name, the name of the person who acted, and a link.
