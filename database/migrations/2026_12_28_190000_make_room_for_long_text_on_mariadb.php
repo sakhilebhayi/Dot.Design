@@ -18,12 +18,24 @@ return new class extends Migration
     public function up(): void
     {
         $this->change('longText');
+        $this->pages(1300); // sixty page numbers of any size, with commas
     }
 
     /** A text longer than 64 KB stops this rather than being cut. */
     public function down(): void
     {
+        $this->pages(255);
         $this->change('text');
+    }
+
+    /** SQLite does not hold a value to its column's length; the others do. */
+    private function pages(int $length): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            Schema::table('design_exports', function (Blueprint $blueprint) use ($length): void {
+                $blueprint->string('pages', $length)->default('all')->change();
+            });
+        }
     }
 
     private function change(string $type): void

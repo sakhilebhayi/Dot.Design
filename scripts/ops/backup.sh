@@ -102,7 +102,8 @@ if [ "$DBC" = "sqlite" ]; then
 elif [ "$DBC" != "pgsql" ]; then
   DB_FILE="$DEST/db-$STAMP.sql.gz"
   PARTIALS+=("$DB_FILE.partial")
-  DEPLOY_PATH="$APP" OUT="$DB_FILE.partial" php "$APP/scripts/deploy/mariadb-copy.php" > /dev/null || fail "the MariaDB copy failed"
+  # The settings come from the .env file alone, as everything above does, never from what this shell happens to hold.
+  env -u DB_CONNECTION -u DB_DATABASE -u DB_USERNAME -u DB_PASSWORD -u DB_HOST -u DB_PORT -u DB_SOCKET DEPLOY_PATH="$APP" OUT="$DB_FILE.partial" php "$APP/scripts/deploy/mariadb-copy.php" > /dev/null || fail "the MariaDB copy failed"
   mv "$DB_FILE.partial" "$DB_FILE"
   ( cd "$DEST" && sha "db-$STAMP.sql.gz" > "db-$STAMP.sql.gz.sha256" )
 else

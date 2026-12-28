@@ -11,6 +11,7 @@ use App\Models\DesignVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\ImageFixtures;
@@ -665,6 +666,18 @@ class StudioDocumentApiTest extends TestCase
     }
 
     // ------------------------------------------------------------------ exports
+
+    public function test_an_export_of_sixty_chosen_pages_is_recorded_whole(): void
+    {
+        $user = $this->person();
+        $project = $this->project($user);
+        $ids = range(1000001, 1000059);
+        DB::table('design_canvases')->insert(array_map(fn (int $id): array => ['id' => $id, 'design_project_id' => $project->id, 'page_number' => $id, 'elements' => '[]', 'created_at' => now(), 'updated_at' => now()], $ids));
+        $ids[] = $project->canvases()->orderBy('id')->value('id');
+
+        $this->actingAs($user)->postJson(route('design.projects.exports.store', $project), ['format' => 'png', 'pages' => $ids])->assertCreated();
+        $this->assertSame(implode(',', $ids), DB::table('design_exports')->value('pages'));
+    }
 
     public function test_exports_are_recorded_with_format_pages_and_scale(): void
     {

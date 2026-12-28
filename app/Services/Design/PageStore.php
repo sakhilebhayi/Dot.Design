@@ -223,6 +223,7 @@ class PageStore
     public function reorder(DesignProject $project, array $orderedIds, User $actor): void
     {
         DB::transaction(function () use ($project, $orderedIds, $actor): void {
+            DesignProject::withoutGlobalScopes()->whereKey($project->id)->lockForUpdate()->first();
             $this->order->apply($project, $orderedIds);
             DesignProject::withoutGlobalScopes()->whereKey($project->id)->update(['updated_at' => now()]);
             $this->reviews->markStaleAfterEdit($project, $actor);

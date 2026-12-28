@@ -28,6 +28,9 @@ class PageLockOrderTest extends TestCase
 
         $this->assertProjectFirst('a save', fn () => $this->assertTrue($pages->save($project, $page, $user, ['revision' => 1, 'elements' => [$this->textElement()]])->saved));
         $this->assertProjectFirst('a new page', fn () => $pages->add($project, $user, ['elements' => []], $page->id, null));
+        $this->assertProjectFirst('a new order', fn () => $pages->reorder($project, $project->canvases()->pluck('id')->reverse()->map(fn ($id) => (int) $id)->values()->all(), $user));
+        $this->assertProjectFirst('a copy of a page', fn () => $pages->duplicate($project, $page->fresh(), $user));
+        $this->assertProjectFirst('a deleted page', fn () => $pages->delete($project, $project->canvases()->orderByDesc('id')->firstOrFail(), $user));
         $this->assertProjectFirst('a version put back', fn () => app(VersionService::class)->restore($version, $user));
     }
 
