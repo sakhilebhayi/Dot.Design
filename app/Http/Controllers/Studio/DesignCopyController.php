@@ -11,6 +11,7 @@ use App\Services\Design\DocumentRejected;
 use App\Services\Design\DocumentSanitiser;
 use App\Services\Design\DocumentSchema;
 use App\Services\Design\Formats;
+use App\Services\Design\PageStore;
 use App\Services\Design\ProjectAssets;
 use App\Services\Design\ProjectMeta;
 use Illuminate\Http\JsonResponse;
@@ -113,7 +114,7 @@ class DesignCopyController extends StudioController
             $meta->write($copy, array_filter($values, fn ($v) => $v !== null));
 
             return $copy;
-        });
+        }, PageStore::TRIES);
 
         event(new DesignProjectCreated($copy));
         $activity->record($user, $copy, 'project.copied_to_format', 'project', $copy->id, ['source_project' => $project->id, 'format' => $format['key'], 'pages' => count($clean)]);

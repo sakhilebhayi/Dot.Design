@@ -6,6 +6,7 @@ use App\Events\AssetUploaded;
 use App\Models\DesignAsset;
 use App\Models\DesignProject;
 use App\Models\User;
+use App\Services\Design\PageStore;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,8 @@ class AssetUploader
         try {
             $result = DB::transaction(function () use ($user, $project, $image, $hash, $name, $disk, $library, &$written, &$writtenPreview) {
                 User::query()->whereKey($user->id)->lockForUpdate()->first();
+                Storage::disk($disk)->delete(array_filter([$written, $writtenPreview])); // left by a try that was undone
+                $written = $writtenPreview = null;
 
                 $existing = $this->findByHash($user, $hash);
 
@@ -122,7 +125,7 @@ class AssetUploader
                 ]);
 
                 return [$asset, true];
-            });
+            }, PageStore::TRIES);
         } catch (\Throwable $e) {
             // The row never committed, so the file must not outlive it.
             if ($written !== null) {

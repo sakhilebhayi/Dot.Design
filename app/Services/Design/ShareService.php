@@ -56,7 +56,7 @@ class ShareService
             ]);
 
             return $share;
-        });
+        }, PageStore::TRIES);
 
         DesignShared::dispatch($share, $project, $by);
 

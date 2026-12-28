@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasWorkspaceScope;
+use App\Services\Design\PageStore;
 use App\Support\Design\DesignAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -193,7 +194,7 @@ class DesignAsset extends Model
             $this->delete();
 
             return true;
-        });
+        }, PageStore::TRIES);
     }
 
     /** A file we hold on a private disk, as opposed to an external URL such as the mock AI placeholder. */
