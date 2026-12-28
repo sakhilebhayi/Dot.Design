@@ -138,7 +138,7 @@ Limits you will hit: a page save is at most 1.4 MB on the wire and 1 MB of norma
 | GET | `/terms-of-service` | `terms.show` | public |  | `Laravel\Jetstream\Http\Controllers\Livewire\TermsOfServiceController@show` |
 | GET | `/up` | `` | public |  | `Illuminate\Foundation\Http\HealthCheck` |
 | GET | `/user/confirm-password` | `password.confirm` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmablePasswordController@show` |
-| POST | `/user/confirm-password` | `password.confirm.store` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmablePasswordController@store` |
+| POST | `/user/confirm-password` | `password.confirm.store` | signed in | `throttle:6,1` | `Laravel\Fortify\Http\Controllers\ConfirmablePasswordController@store` |
 | GET | `/user/confirmed-password-status` | `password.confirmation` | signed in |  | `Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController@show` |
 | PUT | `/user/password` | `user-password.update` | signed in |  | `Laravel\Fortify\Http\Controllers\PasswordController@update` |
 | GET | `/user/profile` | `profile.show` | signed in |  | `Laravel\Jetstream\Http\Controllers\Livewire\UserProfileController@show` |
