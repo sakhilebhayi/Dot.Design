@@ -130,7 +130,7 @@ jobs:
           [ ! -s odd.txt ]
       - name: Six people work in one design, and a picture is deleted while it is placed
         if: ${{ !cancelled() }}
-        run: DB_CONNECTION=mysql DB_DATABASE=design php tests/Fixtures/design-race.php
+        run: for _ in 1 2 3 4 5 6; do DB_CONNECTION=mysql DB_DATABASE=design php tests/Fixtures/design-race.php; done
       - name: The set-up can be undone and made again
         if: ${{ !cancelled() }}
         env:
