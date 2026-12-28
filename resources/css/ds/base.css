@@ -55,7 +55,9 @@ html { overflow-x: clip; }
 /* browser surfaces carry the design too */
 ::selection { background: var(--lt-accent); color: var(--lt-accent-ink); }
 :focus { outline: none; }
-:focus-visible { outline: 2px solid var(--lt-focus); outline-offset: 2px; border-radius: var(--lt-radius-1); }
+/* The Dot search pill (.dsr-filter) keeps its round ends, shadow and gold ring when focused (owner, 2026-12-15); :where()
+   keeps this rule as weak as it was for everything else. */
+:focus-visible:where(:not(.dsr-filter)) { outline: 2px solid var(--lt-focus); outline-offset: 2px; border-radius: var(--lt-radius-1); }
 :where(input, select, textarea):focus-visible { outline-offset: 0; border-radius: var(--lt-radius-2); }
 a:not([class]) { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 a:not([class]):hover { text-decoration-color: currentColor; }

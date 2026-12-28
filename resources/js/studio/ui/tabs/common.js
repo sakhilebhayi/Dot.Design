@@ -1,12 +1,13 @@
 import { h, icon, debounce } from '../dom.js';
 
 export function searchBox({ label, placeholder, onInput, value = '' }) {
-    const input = h('input', { class: 'lt-input st-search__input', attrs: { type: 'search', 'aria-label': label, placeholder, autocomplete: 'off', spellcheck: 'false' } });
+    // The Dot header's search pill (dot-ui .dsr-filter): owner, 2026-12-15, every search box looks like the header's.
+    const input = h('input', { class: 'dsr-filter st-search__input', attrs: { type: 'search', 'aria-label': label, placeholder, autocomplete: 'off', spellcheck: 'false' } });
     input.value = value;
     const fire = debounce(() => onInput(input.value.trim()), 220);
     input.addEventListener('input', fire);
     input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { fire.cancel(); onInput(input.value.trim()); } });
-    return { el: h('div', { class: 'lt-input-wrap st-search' }, icon('search', 'lt-icon'), input), input };
+    return { el: h('div', { class: 'st-search' }, input), input };
 }
 
 export function chipRow(items, current, onPick, label) {

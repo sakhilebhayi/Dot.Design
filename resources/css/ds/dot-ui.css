@@ -1,7 +1,8 @@
 /* The shared Dot UI (dot-ui) on the Light Table: the host token mapping for the header, the search and the platform switcher.
    Imported by app.css (the shell) and studio.css (the editor), so both draw the same bar.
    Mapped on :root so it follows the light, dark and system themes of the Light Table tokens. The bar is the sheet's own colour;
-   the search pill and the switcher panel keep InfoDot's look (cream pill, paper sheet); the filter and dropdown surfaces follow the studio. */
+   the search pill and the switcher panel keep InfoDot's look (cream pill, paper sheet), and since dot-ui 0.7.0 every in-page
+   filter is that pill too (owner, 2026-12-15); the dropdown surfaces follow the studio. */
 :root {
     --dh-bg: var(--lt-panel);
     --dh-ink: var(--lt-ink);
@@ -25,13 +26,6 @@
     --dsr-text-2: var(--lt-ink-2);
     --dsr-text-3: var(--lt-ink-3);
     --dsr-radius-panel: var(--lt-radius-2);
-    --dsr-filter-radius: var(--lt-radius-2);
-    --dsr-filter-bg: var(--lt-panel);
-    --dsr-filter-ink: var(--lt-ink);
-    --dsr-filter-placeholder: var(--lt-ink-3);
-    --dsr-filter-border: var(--lt-rule-strong);
-    --dsr-filter-border-hover: var(--lt-ink-3);
-    --dsr-filter-border-focus: var(--lt-ink);
     /* a sticky bar of a page sits under the header, never behind it */
     --lt-top: var(--dot-header-offset, 3.5rem);
 }
