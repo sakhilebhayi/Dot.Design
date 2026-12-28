@@ -25,7 +25,7 @@ parameters:
 			path: app/Actions/Jetstream/RemoveTeamMember.php
 
 		-
-			message: '#^Comparison operation "\>\=" between int\<80300, 80599\> and 80300 is always true\.$#'
+			message: '#^Comparison operation "\>\=" between int\<80300, 80699\> and 80300 is always true\.$#'
 			identifier: greaterOrEqual.alwaysTrue
 			count: 1
 			path: app/Console/Commands/DesignPreflight.php
@@ -224,12 +224,6 @@ parameters:
 
 		-
 			message: '#^Offset ''available'' on array\{entitled\: bool, status\: string, available\: bool, message\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Middleware/EnsureCompanyEntitled.php
-
-		-
-			message: '#^Offset ''message'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Http/Middleware/EnsureCompanyEntitled.php
@@ -481,7 +475,7 @@ parameters:
 			path: app/Services/Design/BrandKitService.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int, role\: string, role_label\: mixed, label\: string\|null, asset\: mixed\}, Closure\(App\\Models\\BrandAsset\)\: array\{id\: int, role\: string, role_label\: mixed, label\: string\|null, asset\: mixed\} given\.$#'
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, role\: string, role_label\: mixed, label\: string\|null, asset\: mixed\}, Closure\(App\\Models\\BrandAsset\)\: array\{id\: int\<0, max\>, role\: string, role_label\: mixed, label\: string\|null, asset\: mixed\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Design/BrandKitService.php
@@ -529,12 +523,6 @@ parameters:
 			path: app/Services/Design/BrandService.php
 
 		-
-			message: '#^Parameter \#1 \$key of method App\\Services\\Design\\BriefRecommender\:\:formatLabel\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Design/BriefRecommender.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -559,15 +547,21 @@ parameters:
 			path: app/Services/Design/DocumentPresenter.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between ''C''\|''c''\|''H''\|''h''\|''L''\|''l''\|''M''\|''m''\|''Q''\|''q''\|''S''\|''s''\|''T''\|''t''\|''V''\|''v''\|''Z''\|''z'' and '''' will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
+			message: '#^Anonymous function has an unused use \$numbers\.$#'
+			identifier: closure.unusedUse
 			count: 1
+			path: app/Services/Design/DocumentSanitiser.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
 			path: app/Services/Design/DocumentSanitiser.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 2
+			count: 1
 			path: app/Services/Design/DocumentSanitiser.php
 
 		-

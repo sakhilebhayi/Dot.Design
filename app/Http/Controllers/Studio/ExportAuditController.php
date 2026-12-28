@@ -38,7 +38,7 @@ class ExportAuditController extends StudioController
             }
 
             $pages = implode(',', $ids);
-        } elseif (($data['pages'] ?? 'all') !== 'all' && $data['pages'] !== null) {
+        } elseif (($data['pages'] ?? 'all') !== 'all') {
             return $this->invalid('Pages must be "all" or a list of page ids.', ['pages' => ['Invalid.']]);
         }
 
