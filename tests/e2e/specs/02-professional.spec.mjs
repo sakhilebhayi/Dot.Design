@@ -52,7 +52,7 @@ test('professional: custom canvas, Pro tools, undo, reload, exports', async (t) 
         icon = await add('Add icon: heart');
         assert.equal(icon.type, 'icon');
         await page.getByRole('tab', { name: 'Text' }).click();
-        heading = await add('Add heading');
+        heading = await add('Add a heading, Heading');
         assert.equal(heading.type, 'text');
     });
     await step(page, 'add an image', async () => {

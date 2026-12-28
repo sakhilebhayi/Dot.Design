@@ -16,7 +16,7 @@ export function mountText(el, ctx) {
     const stack = (k) => st.fonts.stackFor(k);
 
     const presetBtn = (kind, label, sample, cls) => {
-        const b = h('button', { class: ['st-preset', cls], attrs: { type: 'button', 'aria-label': 'Add ' + label.toLowerCase() }, onClick: () => insert(ctx, { kind: 'text', props: textPreset(ctx, kind) }) }, h('span', { class: 'st-preset__sample', text: sample }), h('span', { class: 'st-preset__label', text: label }));
+        const b = h('button', { class: ['st-preset', cls], attrs: { type: 'button', 'aria-label': `${sample}, ${label}` }, onClick: () => insert(ctx, { kind: 'text', props: textPreset(ctx, kind) }) }, h('span', { class: 'st-preset__sample', text: sample }), h('span', { class: 'st-preset__label', text: label }));
         draggable(b, () => ({ kind: 'text', props: { ...textPreset(ctx, kind), name: label }, edit: false }));
         return b;
     };
@@ -52,7 +52,7 @@ export function mountText(el, ctx) {
         if (!has(hk) || !has(bk)) continue;
         const a = h('span', { class: 'st-pair__h', text: fontLabel(ctx, hk) }); a.style.fontFamily = stack(hk);
         const b = h('span', { class: 'st-pair__b', text: fontLabel(ctx, bk) + ' for text' }); b.style.fontFamily = stack(bk);
-        pairs.appendChild(h('button', { class: 'st-pair', attrs: { type: 'button', 'aria-label': `Add the pairing ${name}: ${fontLabel(ctx, hk)} with ${fontLabel(ctx, bk)}` }, onClick: () => addPair(hk, bk) }, a, b, h('span', { class: 'st-pair__name', text: name })));
+        pairs.appendChild(h('button', { class: 'st-pair', attrs: { type: 'button', 'aria-label': `Add the pairing ${fontLabel(ctx, hk)}, ${fontLabel(ctx, bk)} for text, ${name}` }, onClick: () => addPair(hk, bk) }, a, b, h('span', { class: 'st-pair__name', text: name })));
     }
     st.fonts.ensureLoaded(PAIRINGS.flatMap(([a, b]) => [a, b]).filter(has).map((k) => ({ font: k, weight: 400, italic: false }))).catch(() => {});
 

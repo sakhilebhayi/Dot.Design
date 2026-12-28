@@ -14,7 +14,7 @@
 
     @if ($listing['total'] > 0)
     <div class="lt-toolbar">
-        <form method="GET" action="{{ route('design.projects.index') }}" role="search" class="lt-toolbar__search">
+        <form method="GET" action="{{ route('design.projects.index') }}" role="search" aria-label="Your designs" class="lt-toolbar__search">
             @foreach (['type', 'status'] as $keep)@if ($listing[$keep])<input type="hidden" name="{{ $keep }}" value="{{ $listing[$keep] }}">@endif @endforeach
             @if ($listing['sort'] !== 'recent')<input type="hidden" name="sort" value="{{ $listing['sort'] }}">@endif
             <x-dot.filter-search name="q" :value="$listing['q']" placeholder="Search designs" label="Search designs" />

@@ -107,7 +107,7 @@ export function mountSimplePanel(ctx, shell) {
         const qc = quickColours(ctx, sel);
         out.push({ el: group('Colour', qc.el), update: (s) => { sel = s; qc.update(s); } });
         const fontBtn = h('button', { class: 'st-fontbtn', attrs: { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': 'Change font' } }, h('span', { class: 'st-fontbtn__name' }), icon('chevron-down', 'lt-icon--sm'));
-        const paintFont = (s) => { const f = common(s.elements, (e) => e.font); const name = fontBtn.querySelector('.st-fontbtn__name'); name.textContent = f === MIXED ? 'Mixed fonts' : fontLabel(ctx, f); if (f !== MIXED) name.style.fontFamily = ctx.studio.fonts.stackFor(f); };
+        const paintFont = (s) => { const f = common(s.elements, (e) => e.font); const name = fontBtn.querySelector('.st-fontbtn__name'); name.textContent = f === MIXED ? 'Mixed fonts' : fontLabel(ctx, f); fontBtn.setAttribute('aria-label', `Change font, ${name.textContent}`); if (f !== MIXED) name.style.fontFamily = ctx.studio.fonts.stackFor(f); };
         fontBtn.addEventListener('click', () => openFontPopover(ctx, fontBtn, ctx.selection()));
         paintFont(sel);
         out.push({ el: group('Font', fontBtn), update: paintFont });
