@@ -31,6 +31,6 @@ class PageOrder
             foreach ($final as $index => $id) {
                 DesignCanvas::whereKey($id)->update(['page_number' => $index + 1]);
             }
-        });
+        }, PageStore::TRIES);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\DesignCanvas;
 use App\Models\DesignProject;
 use App\Models\User;
 use App\Services\Design\ActivityLog;
+use App\Services\Design\PageStore;
 use App\Services\Design\VersionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -76,7 +77,7 @@ class ProposalService
             ]);
 
             return ['version_id' => $version->id, 'proposal' => $locked->refresh()];
-        });
+        }, PageStore::TRIES);
     }
 
     public function dismiss(DesignAiProposal $proposal): DesignAiProposal

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Db\IndexDropper;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -34,9 +35,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        IndexDropper::dropKeepingForeignKeys('design_assets', 'design_assets_team_license_idx');
+        IndexDropper::dropKeepingForeignKeys('design_assets', 'design_assets_user_folder_idx');
         Schema::table('design_assets', function (Blueprint $table) {
-            $table->dropIndex('design_assets_team_license_idx');
-            $table->dropIndex('design_assets_user_folder_idx');
             $table->dropConstrainedForeignId('team_id');
             $table->dropColumn(['folder', 'tags', 'license', 'source']);
         });

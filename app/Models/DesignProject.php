@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasStudioRelations;
 use App\Models\Concerns\HasWorkspaceScope;
+use App\Services\Design\PageStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,7 +69,7 @@ class DesignProject extends Model
                     $next = (int) DesignCanvas::where('design_project_id', $this->id)->max('page_number') + 1;
 
                     return $this->canvases()->create($attributes + ['elements' => []] + ['page_number' => $next]);
-                });
+                }, PageStore::TRIES);
             } catch (UniqueConstraintViolationException $e) {
                 if (++$attempts >= 5) {
                     throw $e;

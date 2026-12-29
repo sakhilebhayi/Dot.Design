@@ -61,7 +61,7 @@ class ReviewService
             $this->activity->record($requester, $locked, 'review.requested', 'review', $review->id, ['reviewer_id' => $reviewerId, 'version_id' => $version->id]);
 
             return $review;
-        });
+        }, PageStore::TRIES);
 
         DesignReviewRequested::dispatch($review);
 
@@ -83,7 +83,7 @@ class ReviewService
             $this->activity->record($actor, $project, 'review.approved', 'review', $review->id, ['version_id' => $review->version_id]);
 
             return $review;
-        });
+        }, PageStore::TRIES);
 
         DesignReviewDecided::dispatch($review);
 
@@ -110,7 +110,7 @@ class ReviewService
             $this->activity->record($actor, $project, 'review.changes_requested', 'review', $review->id, ['version_id' => $review->version_id]);
 
             return $review;
-        });
+        }, PageStore::TRIES);
 
         DesignReviewDecided::dispatch($review);
 
@@ -129,7 +129,7 @@ class ReviewService
             $this->activity->record($actor, $project, 'review.cancelled', 'review', $review->id);
 
             return $review;
-        });
+        }, PageStore::TRIES);
     }
 
     /**

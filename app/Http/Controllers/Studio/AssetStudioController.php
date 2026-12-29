@@ -6,6 +6,7 @@ use App\Events\AssetDeleted;
 use App\Models\DesignAsset;
 use App\Models\DesignAssetFolder;
 use App\Services\Assets\AssetUsageIndex;
+use App\Services\Design\PageStore;
 use App\Support\Design\DesignAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -125,7 +126,7 @@ class AssetStudioController extends StudioController
             } elseif (! $existing) {
                 DesignAssetFolder::query()->create(['user_id' => $userId, 'name' => $to]);
             }
-        });
+        }, PageStore::TRIES);
 
         return response()->json(['status' => 'renamed', 'name' => $to] + $this->metaPayload($request));
     }
@@ -140,7 +141,7 @@ class AssetStudioController extends StudioController
             DesignAssetFolder::query()->where('user_id', $userId)->where('name', $name)->delete();
 
             return DesignAsset::query()->where('user_id', $userId)->where('folder', $name)->update(['folder' => null]);
-        });
+        }, PageStore::TRIES);
 
         return response()->json(['status' => 'deleted', 'moved' => $moved] + $this->metaPayload($request));
     }

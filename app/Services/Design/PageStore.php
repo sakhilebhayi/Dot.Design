@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
  */
 class PageStore
 {
+    /** A row database may end one of two changes that wait for each other. The one it ends starts again, as if it had come a moment later. */
+    public const TRIES = 5;
+
     public function __construct(
         private readonly DocumentSanitiser $sanitiser,
         private readonly ProjectAssets $assets,
@@ -61,6 +64,9 @@ class PageStore
     private function commit(DesignProject $project, DesignCanvas $page, User $actor, int $revision, array $values, ?SanitisedPage $clean): PageSaveResult
     {
         $result = DB::transaction(function () use ($project, $page, $actor, $revision, $values): PageSaveResult|int {
+            // The project first, then its pages: adding, moving, deleting and restoring pages take them in that order too. The other way round, two
+            // people working in one design can each hold what the other waits for, and the database ends one of the two.
+            DesignProject::withoutGlobalScopes()->whereKey($project->id)->lockForUpdate()->first();
             $current = DesignCanvas::whereKey($page->id)->lockForUpdate()->first();
 
             if ($current === null || (int) $current->revision !== $revision) {
@@ -69,11 +75,12 @@ class PageStore
 
             // The state about to be replaced is what an automatic snapshot keeps.
             // EA-8 (review R2-02): the pictures were checked before this transaction; one may have been deleted since.
-            // Inside the transaction (on SQLite it holds the write lock) every picture placed must still exist.
+            // Inside the transaction every picture placed must still exist, and it is held until the save is done, so that a delete
+            // running at the same moment waits and then sees this page (DesignAsset::deleteUnlessPlacedSince).
             if (array_key_exists('elements', $values) || array_key_exists('background', $values)) {
                 $ids = $this->assets->idsOn((array) ($values['elements'] ?? []), $values['background'] ?? null);
 
-                if ($ids !== [] && DesignAsset::withoutGlobalScopes()->whereIn('id', $ids)->count() < count($ids)) {
+                if ($ids !== [] && count(DesignAsset::withoutGlobalScopes()->whereIn('id', $ids)->orderBy('id')->sharedLock()->pluck('id')->all()) < count($ids)) {
                     throw new DocumentRejected('A picture on this page was deleted a moment ago. Choose another picture and save again.', ['elements' => ['A picture on this page no longer exists.']]);
                 }
             }
@@ -91,7 +98,7 @@ class PageStore
             $this->reviews->markStaleAfterEdit($project, $actor);
 
             return PageSaveResult::saved(DesignCanvas::findOrFail($page->id));
-        });
+        }, self::TRIES);
 
         if (is_int($result)) {
             return PageSaveResult::conflict($result);
@@ -148,7 +155,7 @@ class PageStore
                 $this->reviews->markStaleAfterEdit($project, $actor);
 
                 return $page->refresh();
-            });
+            }, self::TRIES);
 
             if ($cacheKey !== null) {
                 Cache::put($cacheKey, $page->id, $ttl);
@@ -207,7 +214,7 @@ class PageStore
             $this->order->apply($project, []);
             DesignProject::withoutGlobalScopes()->whereKey($project->id)->update(['updated_at' => now()]);
             $this->reviews->markStaleAfterEdit($project, $actor);
-        });
+        }, self::TRIES);
     }
 
     /**
@@ -216,10 +223,11 @@ class PageStore
     public function reorder(DesignProject $project, array $orderedIds, User $actor): void
     {
         DB::transaction(function () use ($project, $orderedIds, $actor): void {
+            DesignProject::withoutGlobalScopes()->whereKey($project->id)->lockForUpdate()->first();
             $this->order->apply($project, $orderedIds);
             DesignProject::withoutGlobalScopes()->whereKey($project->id)->update(['updated_at' => now()]);
             $this->reviews->markStaleAfterEdit($project, $actor);
-        });
+        }, self::TRIES);
     }
 
     /**

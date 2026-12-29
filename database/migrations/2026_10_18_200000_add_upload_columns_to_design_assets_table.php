@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Db\IndexDropper;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -34,9 +35,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        IndexDropper::dropKeepingForeignKeys('design_assets', 'design_assets_user_id_content_hash_unique');
+        IndexDropper::dropKeepingForeignKeys('design_assets', 'design_assets_user_id_design_project_id_index');
         Schema::table('design_assets', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'content_hash']);
-            $table->dropIndex(['user_id', 'design_project_id']);
             $table->dropConstrainedForeignId('design_project_id');
             $table->dropColumn(['disk', 'content_hash', 'width', 'height']);
         });

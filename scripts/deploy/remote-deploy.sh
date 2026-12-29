@@ -47,6 +47,21 @@ else
   echo "== Database is '$DBC': its consistent copy is taken right after maintenance mode starts (below)."
 fi
 
+# ---- MariaDB restore point, at the same moment as the SQLite one below and with the same rule: no copy, no deploy. The script comes from
+# the tested commit (it is fetched by then) and uses nothing of the release that is running.
+# Restore: php artisan down; gunzip -c <copy> | mariadb <an empty database>; php artisan up
+mariadb_snapshot() {
+  local OUT TABLES
+  OUT="$HOME/dot-design-db-$MODE-$STAMP.sql.gz"
+  if ! TABLES="$(git show "$DEPLOY_SHA:scripts/deploy/mariadb-copy.php" | DEPLOY_PATH="$DEPLOY_PATH" OUT="$OUT" $PHP)"; then
+    rm -f "$OUT"
+    $PHP artisan up || true
+    echo "::error::The MariaDB restore point could not be taken (see above). The site was brought back up on the previous release; nothing was changed."; exit 1
+  fi
+  ls -1t "$HOME"/dot-design-db-*.sql.gz | tail -n +6 | xargs -r rm -f
+  echo "== Database restore point: $OUT ($(du -h "$OUT" | cut -f1), $TABLES tables, read back to the end)"
+}
+
 # ---- SQLite restore point (EA-2 O-02), taken AFTER `artisan down` so no write can land between the copy and
 # the migrations, and BEFORE the code changes. `VACUUM INTO` writes a consistent copy even with the WAL in use
 # (copying the file with tar cannot: it can be torn, and misses what is still in the -wal file); the copy is
@@ -54,6 +69,7 @@ fi
 # code. A failure brings the site straight back up on the previous release and stops the deploy.
 # Restore: php artisan down; cp <copy> <database file>; rm -f <database file>-wal <database file>-shm; php artisan up
 sqlite_snapshot() {
+  case "$DBC" in mysql|mariadb) mariadb_snapshot; return 0 ;; esac
   [ "$DBC" = "sqlite" ] || return 0
   local FILE OUT
   FILE="$(envval DB_DATABASE)"

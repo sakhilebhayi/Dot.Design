@@ -82,7 +82,7 @@ class StarterProjectBuilder
             $this->meta->write($project, $values);
 
             return $project;
-        });
+        }, PageStore::TRIES);
 
         if ($template !== null) {
             $this->library->recordUse($template, $user);

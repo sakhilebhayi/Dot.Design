@@ -7,6 +7,7 @@ use App\Events\DesignProjectDeleted;
 use App\Models\DesignProject;
 use App\Services\Design\ActivityLog;
 use App\Services\Design\Formats;
+use App\Services\Design\PageStore;
 use App\Services\Design\ProjectMeta;
 use App\Services\Design\ThumbnailStore;
 use App\Support\Ui\DesignListing;
@@ -73,7 +74,7 @@ class DesignProjectController extends Controller
             $project->addPage();
 
             return $project;
-        });
+        }, PageStore::TRIES);
 
         event(new DesignProjectCreated($project));
 
@@ -95,6 +96,12 @@ class DesignProjectController extends Controller
         $userId = $project->user_id;
 
         DB::transaction(function () use ($request, $project, $activity): void {
+            // Read again on every try: a model that was deleted once does nothing when it is deleted again.
+            $project = DesignProject::withoutGlobalScopes()->lockForUpdate()->find($project->id);
+            if ($project === null) {
+                return;
+            }
+
             $activity->record($request->user(), $project, 'project.deleted', 'project', $project->id, [
                 'name' => $project->name,
                 'visibility' => $project->visibility,
@@ -103,7 +110,7 @@ class DesignProjectController extends Controller
             ]);
 
             $project->delete();
-        });
+        }, PageStore::TRIES);
 
         try {
             $thumbnails->forget($project);

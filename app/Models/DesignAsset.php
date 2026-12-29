@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasWorkspaceScope;
+use App\Services\Design\PageStore;
 use App\Support\Design\DesignAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -181,6 +182,9 @@ class DesignAsset extends Model
     public function deleteUnlessPlacedSince(\DateTimeInterface $since): bool
     {
         return DB::transaction(function () use ($since): bool {
+            // A save that places this picture holds it until it is done, so this waits for it and then finds its page below.
+            self::withoutGlobalScopes()->whereKey($this->id)->lockForUpdate()->first();
+
             foreach ($this->pagesInReach()->where('updated_at', '>=', $since)->lazyById() as $page) {
                 if ($this->isPlacedOn($page)) {
                     return false;
@@ -190,7 +194,7 @@ class DesignAsset extends Model
             $this->delete();
 
             return true;
-        });
+        }, PageStore::TRIES);
     }
 
     /** A file we hold on a private disk, as opposed to an external URL such as the mock AI placeholder. */

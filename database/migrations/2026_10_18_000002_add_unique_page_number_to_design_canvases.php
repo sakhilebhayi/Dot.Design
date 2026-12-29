@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Db\IndexDropper;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -45,8 +46,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('design_canvases', function (Blueprint $table) {
-            $table->dropUnique('design_canvases_project_page_unique');
-        });
+        IndexDropper::dropKeepingForeignKeys('design_canvases', 'design_canvases_project_page_unique');
     }
 };

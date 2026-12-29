@@ -141,6 +141,8 @@ class BrandService
         $skipped = [];
 
         DB::transaction(function () use ($project, $kit, $chosen, &$applied, &$skipped): void {
+            [$applied, $skipped] = [[], []]; // it may start again
+            DesignProject::withoutGlobalScopes()->whereKey($project->id)->lockForUpdate()->first(); // the project first, then its pages (PageStore)
             $byPage = $chosen->groupBy('page_id');
 
             foreach ($byPage as $pageId => $items) {
@@ -187,7 +189,7 @@ class BrandService
                     $canvas->save();
                 }
             }
-        });
+        }, PageStore::TRIES);
 
         $project->unsetRelation('canvases');
         $project->load('canvases');

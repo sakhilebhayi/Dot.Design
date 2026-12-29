@@ -5,6 +5,7 @@ namespace App\Services\Design;
 use App\Contracts\Design\ActivityRecorder;
 use App\Models\BrandAsset;
 use App\Models\BrandKit;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,12 +46,14 @@ class BrandKitService
         $teamId = $this->workspaceFor($user, $input);
         $data = $this->normalise($input, true);
 
-        $count = BrandKit::query()->where('user_id', $user->id)->when($teamId, fn ($q) => $q->orWhere('team_id', $teamId))->count();
-        if ($count >= self::MAX_KITS_PER_WORKSPACE) {
-            throw ValidationException::withMessages(['name' => 'You have reached the limit of '.self::MAX_KITS_PER_WORKSPACE.' brand kits. Delete one you no longer use.']);
-        }
-
         return DB::transaction(function () use ($user, $teamId, $data): BrandKit {
+            $this->hold($teamId, $user->id);
+
+            $count = BrandKit::query()->where('user_id', $user->id)->when($teamId, fn ($q) => $q->orWhere('team_id', $teamId))->count();
+            if ($count >= self::MAX_KITS_PER_WORKSPACE) {
+                throw ValidationException::withMessages(['name' => 'You have reached the limit of '.self::MAX_KITS_PER_WORKSPACE.' brand kits. Delete one you no longer use.']);
+            }
+
             $first = ! BrandKit::query()->when($teamId, fn ($q) => $q->where('team_id', $teamId), fn ($q) => $q->whereNull('team_id')->where('user_id', $user->id))->exists();
 
             $kit = BrandKit::create($data + [
@@ -63,7 +66,7 @@ class BrandKitService
             $this->activity->record('brand.kit.created', $user, $teamId, null, 'brand_kit', $kit->id);
 
             return $kit;
-        });
+        }, PageStore::TRIES);
     }
 
     /**
@@ -97,7 +100,7 @@ class BrandKitService
             }
 
             return ['kit' => $kit->fresh(['assets.asset']), 'changed' => $contentChanged, 'summary' => $summary];
-        });
+        }, PageStore::TRIES);
     }
 
     /** The parts of a kit that count as "what the brand says". */
@@ -109,6 +112,12 @@ class BrandKitService
     public function delete(BrandKit $kit, User $user): void
     {
         DB::transaction(function () use ($kit, $user): void {
+            $this->hold($kit->team_id, $kit->user_id);
+            $kit = BrandKit::query()->lockForUpdate()->find($kit->id); // read again on every try: deleting a deleted model does nothing
+            if ($kit === null) {
+                return;
+            }
+
             // Designs keep their colours; they just stop being linked to a kit that no longer exists.
             DB::table('design_projects')->where('brand_kit_id', $kit->id)->update(['brand_kit_id' => null]);
 
@@ -122,12 +131,15 @@ class BrandKitService
             }
 
             $this->activity->record('brand.kit.deleted', $user, $teamId, null, 'brand_kit', $kit->id);
-        });
+        }, PageStore::TRIES);
     }
 
     public function makeDefault(BrandKit $kit): BrandKit
     {
         return DB::transaction(function () use ($kit): BrandKit {
+            $this->hold($kit->team_id, $kit->user_id);
+            $kit->refresh();
+
             BrandKit::query()
                 ->when($kit->team_id, fn ($q) => $q->where('team_id', $kit->team_id), fn ($q) => $q->whereNull('team_id')->where('user_id', $kit->user_id))
                 ->where('is_default', true)
@@ -136,7 +148,7 @@ class BrandKitService
             $kit->forceFill(['is_default' => true])->save();
 
             return $kit;
-        });
+        }, PageStore::TRIES);
     }
 
     public function defaultFor(User $user, ?int $teamId = null): ?BrandKit
@@ -165,6 +177,8 @@ class BrandKitService
         $label = $label === null ? null : $this->cleanLabel($label, 'label');
 
         return DB::transaction(function () use ($kit, $user, $assetId, $role, $label): BrandAsset {
+            $this->holdKit($kit);
+
             if (in_array($role, BrandAsset::SINGLE_ROLES, true)) {
                 BrandAsset::query()->where('brand_kit_id', $kit->id)->where('role', $role)->where('design_asset_id', '!=', $assetId)->delete();
             }
@@ -177,15 +191,30 @@ class BrandKitService
             $this->touchVersion($kit, $user, 'a picture');
 
             return $asset;
-        });
+        }, PageStore::TRIES);
     }
 
     public function detachAsset(BrandKit $kit, User $user, BrandAsset $asset): void
     {
         DB::transaction(function () use ($kit, $user, $asset): void {
-            $asset->delete();
+            $this->holdKit($kit);
+
+            BrandAsset::query()->whereKey($asset->id)->delete();
             $this->touchVersion($kit, $user, 'a picture');
-        });
+        }, PageStore::TRIES);
+    }
+
+    /** Kits of one workspace (or of one person) are made, removed and made the default one at a time, so there is one default. */
+    private function hold(?int $teamId, int $userId): void
+    {
+        ($teamId ? Team::query()->whereKey($teamId) : User::query()->whereKey($userId))->lockForUpdate()->value('id');
+    }
+
+    /** Wait for this kit's turn and read it as it is now, so two changes never give it the same version. */
+    private function holdKit(BrandKit $kit): void
+    {
+        BrandKit::query()->whereKey($kit->id)->lockForUpdate()->value('id');
+        $kit->refresh();
     }
 
     /** A logo change is a kit change: bump the version, and tell projects (the summary names the picture roles only). */
