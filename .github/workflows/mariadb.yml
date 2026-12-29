@@ -149,7 +149,8 @@ jobs:
           APP="$HOME/release"; git clone -q . "$APP"
           printf "DB_CONNECTION='mysql'\nDB_HOST='127.0.0.1'\nDB_PORT='3306'\nDB_DATABASE='design'\nDB_USERNAME='root'\nDB_PASSWORD=''\n" > "$APP/.env"
           sed -n '/^envval() {/p; /^mariadb_snapshot() {/,/^}/p' scripts/deploy/remote-deploy.sh > "$HOME/step.sh"
-          step() ( set -euo pipefail; cd "$APP"; . "$HOME/step.sh"; PHP=php MODE=test STAMP="$1" DEPLOY_SHA="$(git rev-parse HEAD)" DEPLOY_PATH="$APP"; [ "$(envval DB_CONNECTION)" = mysql ]; mariadb_snapshot; echo "the deploy goes on" )
+          # As on the server: the settings come from the .env file alone, not from this job's own.
+          step() ( set -euo pipefail; unset DB_CONNECTION DB_DATABASE DB_USERNAME DB_PASSWORD DB_HOST DB_PORT DB_SOCKET; cd "$APP"; . "$HOME/step.sh"; PHP=php MODE=test STAMP="$1" DEPLOY_SHA="$(git rev-parse HEAD)" DEPLOY_PATH="$APP"; [ "$(envval DB_CONNECTION)" = mysql ]; mariadb_snapshot; echo "the deploy goes on" )
           step good | tee step.txt; grep -q "the deploy goes on" step.txt; gunzip -t "$HOME/dot-design-db-test-good.sql.gz"
           sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD='wrong'/" "$APP/.env"
           if step bad > step.txt 2>&1; then echo "::error::a deploy without a copy went on"; exit 1; fi
