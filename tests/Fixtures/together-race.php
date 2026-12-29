@@ -81,8 +81,8 @@ $say = function (string $what, int $round, bool $ok, array $said, string $found,
 };
 
 for ($round = 1; $round <= 4; $round++) {
-    $owner = User::factory()->withPersonalTeam()->create();
-    $reviewer = User::factory()->withPersonalTeam()->create();
+    $owner = User::factory()->withPersonalTeam()->create(['email' => 'race-'.str()->uuid().'@example.test']);
+    $reviewer = User::factory()->withPersonalTeam()->create(['email' => 'race-'.str()->uuid().'@example.test']);
     $team = Team::forceCreate(['user_id' => $owner->id, 'name' => 'Race', 'personal_team' => false]);
     DB::table('team_user')->where('team_id', $team->id)->delete(); // a made-up row may already carry this number: the table has no foreign keys
     $team->users()->attach($reviewer->id, ['role' => 'admin']);

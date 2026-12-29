@@ -122,7 +122,7 @@ $run = function (array $jobs): array {
 
     return array_map(fn (Process $p) => json_decode((string) last(explode("\nDID", $p->getOutput())), true) ?? ['errors' => ['died: '.mb_substr($p->getOutput().$p->getErrorOutput(), 0, 300)]], $all);
 };
-$owner = User::factory()->withPersonalTeam()->create();
+$owner = User::factory()->withPersonalTeam()->create(['email' => 'race-'.str()->uuid().'@example.test']);
 $team = Team::forceCreate(['user_id' => $owner->id, 'name' => 'Race', 'personal_team' => false]);
 DB::table('team_user')->where('team_id', $team->id)->delete(); // a made-up row may already carry this number: the table has no foreign keys
 $make = function () use ($owner, $team): DesignProject {
@@ -132,7 +132,7 @@ $make = function () use ($owner, $team): DesignProject {
     return $project;
 };
 $people = array_map(function () use ($team): User {
-    $user = User::factory()->withPersonalTeam()->create();
+    $user = User::factory()->withPersonalTeam()->create(['email' => 'race-'.str()->uuid().'@example.test']);
     $team->users()->attach($user->id, ['role' => 'editor']);
 
     return $user;

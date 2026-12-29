@@ -142,6 +142,21 @@ jobs:
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database if not exists testing"
           php artisan migrate --force > /dev/null && php artisan migrate:reset --force && php artisan migrate --force > /dev/null && echo "UNDONE AND MADE AGAIN"
+      # The step itself, taken out of the deploy script, with an .env written as the move writes it; then with a password that is wrong.
+      - name: The deploy's own copy step, and the check before a release
+        if: ${{ !cancelled() }}
+        run: |
+          APP="$HOME/release"; git clone -q . "$APP"
+          printf "DB_CONNECTION='mysql'\nDB_HOST='127.0.0.1'\nDB_PORT='3306'\nDB_DATABASE='design'\nDB_USERNAME='root'\nDB_PASSWORD=''\n" > "$APP/.env"
+          sed -n '/^envval() {/p; /^mariadb_snapshot() {/,/^}/p' scripts/deploy/remote-deploy.sh > "$HOME/step.sh"
+          step() ( set -euo pipefail; cd "$APP"; . "$HOME/step.sh"; PHP=php MODE=test STAMP="$1" DEPLOY_SHA="$(git rev-parse HEAD)" DEPLOY_PATH="$APP"; [ "$(envval DB_CONNECTION)" = mysql ]; mariadb_snapshot; echo "the deploy goes on" )
+          step good | tee step.txt; grep -q "the deploy goes on" step.txt; gunzip -t "$HOME/dot-design-db-test-good.sql.gz"
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD='wrong'/" "$APP/.env"
+          if step bad > step.txt 2>&1; then echo "::error::a deploy without a copy went on"; exit 1; fi
+          grep -q "nothing was changed" step.txt; [ ! -e "$HOME/dot-design-db-test-bad.sql.gz" ]; echo "NO COPY, NO DEPLOY"
+          DB_CONNECTION=mysql DB_DATABASE=design QUEUE_CONNECTION=database php artisan design:preflight --no-ansi > preflight.txt || true
+          awk '/^Database/{f=1;next} /^[A-Z]/{f=0} f' preflight.txt | tee database.txt; grep -q "PASS.*Connection.*mysql" database.txt
+          if grep -q FAIL database.txt; then echo "::error::the check before a release refuses MariaDB"; exit 1; fi
       - name: Back up, lose everything, restore, and compare every table
         if: ${{ !cancelled() }}
         env:
