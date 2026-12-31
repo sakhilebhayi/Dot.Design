@@ -19,6 +19,12 @@
     <meta name="color-scheme" content="light dark">
     <title>Dot.Design | Your ideas. Beautifully designed.</title>
     <meta name="description" content="Make posters, social posts, flyers and cards for your business on a canvas that already knows your colours, fonts and logo. Start from a size, share a link, get it approved.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Dot.Design">
+    <meta property="og:title" content="Dot.Design: your ideas, beautifully designed">
+    <meta property="og:description" content="Make posters, social posts, flyers and cards for your business on a canvas that already knows your colours, fonts and logo. Start from a size, share a link, get it approved.">
+    <meta property="og:url" content="{{ url('/') }}">
+    @include('partials.share-image')
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
